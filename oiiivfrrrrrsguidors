@@ -1,0 +1,3082 @@
+local WxV_SRC=[====[
+local WxVEnv=(getgenv and getgenv()) or _G
+local WxVShowWelcome=not WxVEnv.WxV_SkipAutoloadWelcome
+WxVEnv.WxV_SkipAutoloadWelcome=nil
+
+if WxVShowWelcome then
+ local TS=game:GetService("TweenService")
+ local CG=game:GetService("CoreGui")
+ local P=game:GetService("Players")
+ local pl=P.LocalPlayer
+ while not pl do task.wait(.1) pl=P.LocalPlayer end
+ pcall(function() local old=CG:FindFirstChild("WxV_CinematicWelcome") if old then old:Destroy() end end)
+ local NEON=Color3.fromRGB(255,32,72)
+ local gui=Instance.new("ScreenGui")
+ gui.Name="WxV_CinematicWelcome" gui.IgnoreGuiInset=true gui.ResetOnSpawn=false gui.DisplayOrder=999999
+ gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling gui.Parent=CG
+ local function make(class,parent,props)
+  local o=Instance.new(class)
+  for k,v in pairs(props) do o[k]=v end
+  o.Parent=parent
+  return o
+ end
+ local function tween(o,t,props,style,dir)
+  local tw=TS:Create(o,TweenInfo.new(t,style or Enum.EasingStyle.Quint,dir or Enum.EasingDirection.Out),props)
+  tw:Play() return tw
+ end
+ local bg=make("Frame",gui,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(7,7,11),BorderSizePixel=0,ZIndex=1})
+ make("UIGradient",bg,{Rotation=90,Color=ColorSequence.new(Color3.fromRGB(13,8,15),Color3.fromRGB(5,5,8))})
+ local orb=make("Frame",bg,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.45),Size=UDim2.fromOffset(440,440),BackgroundColor3=Color3.fromRGB(150,16,50),BackgroundTransparency=.9,BorderSizePixel=0,ZIndex=2})
+ make("UICorner",orb,{CornerRadius=UDim.new(1,0)})
+ TS:Create(orb,TweenInfo.new(2.2,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),{Size=UDim2.fromOffset(540,540),BackgroundTransparency=.945}):Play()
+ local running=true
+ for i=1,22 do
+  local x=((i*73)%101)/101
+  local y=.3+(((i*47)%97)/97)*.7
+  local size=(i%3)+2
+  local dot=make("Frame",bg,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(x,y),Size=UDim2.fromOffset(size,size),BackgroundColor3=NEON,BackgroundTransparency=.55+(i%4)*.1,BorderSizePixel=0,ZIndex=3})
+  make("UICorner",dot,{CornerRadius=UDim.new(1,0)})
+  task.spawn(function()
+   task.wait((i%7)*.2)
+   while running and dot.Parent do
+    local mv=tween(dot,3.2+(i%5)*.6,{Position=UDim2.fromScale(x,y-.22),BackgroundTransparency=1},Enum.EasingStyle.Linear)
+    mv.Completed:Wait()
+    if not running or not dot.Parent then break end
+    dot.Position=UDim2.fromScale(x,y) dot.BackgroundTransparency=.55+(i%4)*.1
+   end
+  end)
+ end
+ local logoW=make("TextLabel",bg,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(.5,-6,.45,18),Size=UDim2.fromOffset(240,80),BackgroundTransparency=1,Text="WxV",Font=Enum.Font.BuilderSansExtraBold,TextSize=68,TextColor3=NEON,TextXAlignment=Enum.TextXAlignment.Right,TextTransparency=1,ZIndex=6})
+ local logoH=make("TextLabel",bg,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(.5,6,.45,18),Size=UDim2.fromOffset(240,80),BackgroundTransparency=1,Text="HUB",Font=Enum.Font.BuilderSansExtraBold,TextSize=68,TextColor3=Color3.fromRGB(248,248,252),TextXAlignment=Enum.TextXAlignment.Left,TextTransparency=1,ZIndex=6})
+ local line=make("Frame",bg,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.45,52),Size=UDim2.fromOffset(0,2),BackgroundColor3=NEON,BorderSizePixel=0,ZIndex=6})
+ make("UIGradient",line,{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(60,10,24)),ColorSequenceKeypoint.new(.5,NEON),ColorSequenceKeypoint.new(1,Color3.fromRGB(60,10,24))})})
+ local tag=make("TextLabel",bg,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.45,74),Size=UDim2.fromOffset(420,18),BackgroundTransparency=1,Text="S T E A L   A N   E G G   •   K A I T U N",Font=Enum.Font.BuilderSansBold,TextSize=11,TextColor3=Color3.fromRGB(150,148,168),TextTransparency=1,ZIndex=6})
+ local track=make("Frame",bg,{AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,.8),Size=UDim2.fromOffset(260,4),BackgroundColor3=Color3.fromRGB(30,30,42),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=6})
+ make("UICorner",track,{CornerRadius=UDim.new(1,0)})
+ local fill=make("Frame",track,{Size=UDim2.fromScale(0,1),BackgroundColor3=NEON,BorderSizePixel=0,ZIndex=7})
+ make("UICorner",fill,{CornerRadius=UDim.new(1,0)})
+ make("UIGradient",fill,{Color=ColorSequence.new(Color3.fromRGB(255,110,130),NEON)})
+ local pct=make("TextLabel",bg,{AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,.8,10),Size=UDim2.fromOffset(120,16),BackgroundTransparency=1,Text="0%",Font=Enum.Font.BuilderSansExtraBold,TextSize=12,TextColor3=Color3.fromRGB(230,200,208),TextTransparency=1,ZIndex=6})
+ local skip=make("TextButton",bg,{AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-24,1,-22),Size=UDim2.fromOffset(78,30),BackgroundColor3=Color3.fromRGB(24,23,32),BorderSizePixel=0,Text="SKIP",Font=Enum.Font.BuilderSansBold,TextSize=12,TextColor3=Color3.fromRGB(215,212,226),ZIndex=10,AutoButtonColor=false})
+ make("UICorner",skip,{CornerRadius=UDim.new(0,9)})
+ make("UIStroke",skip,{Color=Color3.fromRGB(70,68,86),Thickness=1})
+ local finished=false
+ local function finish()
+  if finished then return end finished=true running=false
+  skip.Active=false
+  tween(bg,.5,{BackgroundTransparency=1})
+  for _,obj in ipairs(gui:GetDescendants()) do
+   if obj:IsA("TextLabel") or obj:IsA("TextButton") then tween(obj,.4,{TextTransparency=1}) end
+   if obj:IsA("Frame") and obj~=bg then tween(obj,.4,{BackgroundTransparency=1}) end
+   if obj:IsA("UIStroke") then tween(obj,.4,{Transparency=1}) end
+  end
+  task.wait(.55)
+  if gui.Parent then gui:Destroy() end
+ end
+ skip.MouseButton1Click:Connect(function() task.spawn(finish) end)
+ task.spawn(function()
+  task.wait(.15) if finished then return end
+  tween(logoW,.8,{TextTransparency=0,Position=UDim2.new(.5,-6,.45,0)},Enum.EasingStyle.Back)
+  tween(logoH,.8,{TextTransparency=0,Position=UDim2.new(.5,6,.45,0)},Enum.EasingStyle.Back)
+  task.wait(.45) if finished then return end
+  tween(line,.7,{Size=UDim2.fromOffset(190,2)})
+  tween(tag,.7,{TextTransparency=0})
+  task.wait(.3) if finished then return end
+  tween(track,.4,{BackgroundTransparency=0})
+  tween(pct,.4,{TextTransparency=0})
+  local steps={{"",28},{"",58},{"",86},{"",100}}
+  for _,st in ipairs(steps) do
+   if finished then return end
+   pct.Text=st[2].."%"
+   tween(fill,.5,{Size=UDim2.fromScale(st[2]/100,1)})
+   task.wait(.55)
+  end
+  task.wait(.2)
+  finish()
+ end)
+end
+
+local function WxVWaitReady()
+ if not game:IsLoaded() then game.Loaded:Wait() end
+ local players=game:GetService("Players")
+ local pl=players.LocalPlayer
+ while not pl do task.wait(.2) pl=players.LocalPlayer end
+ local deadline=os.clock()+90
+ local stableSince=nil
+ while os.clock()<deadline do
+  local char=pl.Character
+  local root=char and char:FindFirstChild("HumanoidRootPart")
+  local humanoid=char and char:FindFirstChildOfClass("Humanoid")
+  local gui=pl:FindFirstChildOfClass("PlayerGui")
+  local world=workspace:FindFirstChild("World")
+  local build=world and world:FindFirstChild("Build")
+  local map=build and build:FindFirstChild("MainMap")
+  local packages=game:GetService("ReplicatedStorage"):FindFirstChild("Packages")
+  local networking=packages and packages:FindFirstChild("Networking")
+  local ready=root and humanoid and humanoid.Health>0 and gui and map and networking
+  if ready then
+   stableSince=stableSince or os.clock()
+   if os.clock()-stableSince>=4 then return true end
+  else stableSince=nil end
+  task.wait(.25)
+ end
+ return false
+end
+WxVWaitReady()
+local RS,CG,UIS,RUN,TS,CP=game:GetService("ReplicatedStorage"),game:GetService("CoreGui"),game:GetService("UserInputService"),game:GetService("RunService"),game:GetService("TweenService"),game:GetService("ContentProvider")
+local PLAYERS=game:GetService("Players")
+local LP=PLAYERS.LocalPlayer
+local G=getgenv and getgenv()or _G
+local HTTP=game:GetService("HttpService")
+local NEON=Color3.fromRGB(255,20,60)
+local SETTINGS_PATH="WxV_HUB_Settings_v2.json"
+local DEFAULT_MISC={
+ ["AUTO PLACE EGG"]=false,["AUTO HATCH"]=false,["AUTO TREADMILL"]=false,["AUTO RETURN WITH CARRY"]=false,
+ ["ANTI TRAP"]=true,["INSTANT INTERACTION"]=true,["ANTI KNOCKBACK"]=true,
+ ["ESP PLAYER"]=false,["NO ANIMATION"]=true,["AUTO SELL PET"]=false,["DIVINE ALERT"]=true
+}
+local SETTINGS={misc={},autoLoad=false,farm=false,filters={},minGen="",sellRar={}}
+for k,v in pairs(DEFAULT_MISC)do SETTINGS.misc[k]=v end
+if type(readfile)=="function" then
+ pcall(function()
+  local data=HTTP:JSONDecode(readfile(SETTINGS_PATH))
+  if type(data)=="table" then
+   if type(data.misc)=="table" then
+    for k in pairs(DEFAULT_MISC)do if type(data.misc[k])=="boolean" then SETTINGS.misc[k]=data.misc[k] end end
+   end
+   if type(data.autoLoad)=="boolean" then SETTINGS.autoLoad=data.autoLoad end
+   if type(data.farm)=="boolean" then SETTINGS.farm=data.farm end
+   if type(data.filters)=="table" then for k,v in pairs(data.filters) do if type(k)=="string" and type(v)=="boolean" then SETTINGS.filters[k]=v end end end
+   if type(data.sellRar)=="table" then for k,v in pairs(data.sellRar) do if type(k)=="string" and type(v)=="boolean" then SETTINGS.sellRar[k]=v end end end
+   if type(data.minGen)=="string" then SETTINGS.minGen=data.minGen end
+  end
+ end)
+end
+SETTINGS.misc["NO ANIMATION"]=true
+SETTINGS.misc["DIVINE ALERT"]=true
+local function saveSettings()
+ if type(writefile)~="function" then return false end
+ local ok=pcall(function()writefile(SETTINGS_PATH,HTTP:JSONEncode(SETTINGS))end)
+ return ok
+end
+_G.WxV_Tok=(_G.WxV_Tok or 0)+1
+local TOK=_G.WxV_Tok
+if G.WxV_HubExternalDoff then G.WxV_HubExternalDoff=nil end
+if G.wxv_speedconn then pcall(function()G.wxv_speedconn:Disconnect()end) G.wxv_speedconn=nil end
+local function alive()return _G.WxV_Tok==TOK end
+local function HRP()local c=LP.Character return c and c:FindFirstChild("HumanoidRootPart")end
+local function N(c,p,t)local o=Instance.new(c)for k,v in pairs(t)do o[k]=v end o.Parent=p return o end
+local FLAGS={place=false,hatch=false,tread=false,carryRet=false,sell=false,divine=false,farm=SETTINGS.farm}
+local X={target={},seen={},spamFlag=false,night=false,wall=false,alert=function()end,carryRunning=function()return false end,isCarrying=function()return false end,filterChanged=function()end}
+local tracked={}
+local TASKING=false
+local ACTIVE_TASK="IDLE"
+local MOVE_SPEED=600
+local PRE=function()return false end
+local IN_AREA=function()return false end
+local GETSAFE=function()return nil end
+local forceRender=false
+
+X.alert=function()
+ pcall(function()
+  if X.alertGui then pcall(function()X.alertGui:Destroy()end) end
+  local g=N("ScreenGui",nil,{Name="WxV_DivineAlert",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=999990,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+  if not pcall(function()g.Parent=CG end) or not g.Parent then g.Parent=LP:WaitForChild("PlayerGui") end
+  X.alertGui=g
+  local snd=N("Sound",g,{SoundId="rbxassetid://107188631758923",Volume=3})
+  pcall(function()snd:Play()end)
+  task.delay(12,function()if g.Parent then g:Destroy() end end)
+  local GOLD=Color3.fromRGB(255,205,50)
+  local card=N("Frame",g,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(400,96),BackgroundColor3=Color3.fromRGB(18,15,22),BorderSizePixel=0})
+  N("UICorner",card,{CornerRadius=UDim.new(0,18)})
+  N("UIGradient",card,{Rotation=90,Color=ColorSequence.new(Color3.fromRGB(46,34,14),Color3.fromRGB(14,12,18))})
+  local sc=N("UIScale",card,{Scale=.5})
+  local st=N("UIStroke",card,{Color=Color3.new(1,1,1),Thickness=2.6})
+  N("UIGradient",st,{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,GOLD),ColorSequenceKeypoint.new(.5,Color3.fromRGB(255,120,40)),ColorSequenceKeypoint.new(1,GOLD)})})
+  local icon=N("Frame",card,{Position=UDim2.fromOffset(16,22),Size=UDim2.fromOffset(52,52),BackgroundColor3=GOLD,BorderSizePixel=0})
+  N("UICorner",icon,{CornerRadius=UDim.new(1,0)})
+  N("TextLabel",icon,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="✦",TextColor3=Color3.fromRGB(40,26,6),Font=Enum.Font.BuilderSansExtraBold,TextSize=30})
+  N("TextLabel",card,{Position=UDim2.fromOffset(80,18),Size=UDim2.new(1,-120,0,32),BackgroundTransparency=1,Text="Divine Egg Has Spawned!",TextColor3=Color3.new(1,1,1),Font=Enum.Font.BuilderSansExtraBold,TextSize=23,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
+  N("TextLabel",card,{Position=UDim2.fromOffset(80,52),Size=UDim2.new(1,-120,0,20),BackgroundTransparency=1,Text="Hurry up and grab it!",TextColor3=GOLD,Font=Enum.Font.BuilderSansExtraBold,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left})
+  local barBg=N("Frame",card,{AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,1,-8),Size=UDim2.new(1,-32,0,4),BackgroundColor3=Color3.fromRGB(50,40,20),BorderSizePixel=0})
+  N("UICorner",barBg,{CornerRadius=UDim.new(1,0)})
+  local bar=N("Frame",barBg,{Size=UDim2.fromScale(1,1),BackgroundColor3=GOLD,BorderSizePixel=0})
+  N("UICorner",bar,{CornerRadius=UDim.new(1,0)})
+  local xb=N("TextButton",card,{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-10,0,10),Size=UDim2.fromOffset(24,24),BackgroundColor3=NEON,Text="X",TextColor3=Color3.new(1,1,1),Font=Enum.Font.BuilderSansExtraBold,TextSize=13,AutoButtonColor=false})
+  N("UICorner",xb,{CornerRadius=UDim.new(1,0)})
+  local closed=false
+  local function close()
+   if closed then return end closed=true
+   TS:Create(sc,TweenInfo.new(.25,Enum.EasingStyle.Quint,Enum.EasingDirection.In),{Scale=.01}):Play()
+   task.delay(.28,function()if card.Parent then card:Destroy() end end)
+  end
+  xb.MouseButton1Click:Connect(close)
+  TS:Create(sc,TweenInfo.new(.4,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
+  TS:Create(bar,TweenInfo.new(3,Enum.EasingStyle.Linear),{Size=UDim2.new(0,0,1,0)}):Play()
+  task.delay(3,close)
+ end)
+end
+
+local function tweenTo(pos,speed,cancel)
+ local h=HRP()
+ if not h or typeof(pos)~="Vector3" then return false end
+ speed=speed or MOVE_SPEED
+ local dist=(h.Position-pos).Magnitude
+ if dist<1 then return true end
+ local tw=TS:Create(h,TweenInfo.new(dist/speed,Enum.EasingStyle.Linear),{CFrame=CFrame.new(pos)})
+ tw:Play()
+ local timeout=os.clock()+dist/speed+3
+ local pre=false
+ while alive() and tw.PlaybackState==Enum.PlaybackState.Playing and os.clock()<timeout do
+  if PRE() or (cancel and cancel()) then pre=true break end
+  task.wait(.05)
+ end
+ if tw.PlaybackState==Enum.PlaybackState.Playing then tw:Cancel() end
+ if pre then return false end
+ return (h.Position-pos).Magnitude<3
+end
+local function tpPos(pos)
+ local root=HRP()
+ if not root or typeof(pos)~="Vector3" then return false end
+ root.AssemblyLinearVelocity=Vector3.zero
+ root.AssemblyAngularVelocity=Vector3.zero
+ root.CFrame=CFrame.new(pos)
+ return true
+end
+local SAFE_FAR=300
+local function aproximar(alvo)
+ if PRE() then return false end
+ local root=HRP()
+ if not root or typeof(alvo)~="Vector3" then return false end
+ if (root.Position-alvo).Magnitude>SAFE_FAR then
+  local safe=GETSAFE()
+  if not safe then return false end
+  root=HRP()
+  if root and (root.Position-safe).Magnitude>12 then
+   if not tweenTo(safe+Vector3.new(0,3,0),500) then return false end
+  end
+ end
+ return not PRE()
+end
+local pickPrompt
+do
+ local eggPrompts={}
+ local function track(o)
+  if o:IsA("ProximityPrompt") and (o.Name=="CarryHalloweenEgg" or o.Name=="CarryAreaEgg") then eggPrompts[o]=true end
+ end
+ for _,o in ipairs(workspace:GetDescendants())do track(o) end
+ workspace.DescendantAdded:Connect(function(o)if alive() then track(o) end end)
+ workspace.DescendantRemoving:Connect(function(o)eggPrompts[o]=nil end)
+ local function ppos(o)
+  local pa=o.Parent
+  if not pa then return end
+  if pa:IsA("Attachment") then return pa.WorldPosition end
+  if pa:IsA("BasePart") then return pa.Position end
+  if pa:IsA("Model") then
+   local ok,p=pcall(function()return pa:GetPivot().Position end)
+   if ok then return p end
+  end
+ end
+ X.ppos=ppos
+ local keys={"Uid","UID","EggUid","EggUID","Id","ID"}
+ local function owns(o,us)
+  local a=o.Parent
+  for _=1,8 do
+   if not a or a==workspace then return false end
+   if a.Name==us or (#us>=6 and a.Name:find(us,1,true)) then return true end
+   for _,k in ipairs(keys)do
+    local v=a:GetAttribute(k)
+    if v~=nil and tostring(v)==us then return true end
+   end
+   a=a.Parent
+  end
+  return false
+ end
+ local function ownerUid(o)
+  local a=o.Parent
+  for _=1,8 do
+   if not a or a==workspace then return nil end
+   if tracked[a.Name] then return a.Name end
+   for _,k in ipairs(keys)do
+    local v=a:GetAttribute(k)
+    if v~=nil and tracked[tostring(v)] then return tostring(v) end
+   end
+   a=a.Parent
+  end
+  return nil
+ end
+ local ownerCache={}
+ local function ownerOf(o)
+  local c=ownerCache[o]
+  if c then return c end
+  local r=ownerUid(o)
+  if r then ownerCache[o]=r end
+  return r
+ end
+ -- casamento 1-pra-1 (guloso) entre ovos proximos e prompts livres:
+ -- cada prompt serve a UM ovo; os pares mais proximos sao atribuidos primeiro
+ local function matchFallback(us,tpos)
+  local eggs={{u=us,p=tpos}}
+  for u,t in pairs(tracked)do
+   if u~=us and t.d and t.d.pos and (t.d.pos-tpos).Magnitude<250 then eggs[#eggs+1]={u=u,p=t.d.pos} end
+  end
+  local prs={}
+  for o in pairs(eggPrompts)do
+   if o.Parent and o.Enabled then
+    local pp=ppos(o)
+    if pp and (pp-tpos).Magnitude<250 then prs[#prs+1]={o=o,p=pp,ow=ownerOf(o)} end
+   end
+  end
+  local pares={}
+  for _,e in ipairs(eggs)do
+   for _,pr in ipairs(prs)do
+    if pr.ow==nil or pr.ow==e.u then
+     local d=(pr.p-e.p).Magnitude
+     if d<120 then pares[#pares+1]={d=d,e=e,pr=pr} end
+    end
+   end
+  end
+  table.sort(pares,function(x,y)return x.d<y.d end)
+  local ue,up={},{}
+  for _,x in ipairs(pares)do
+   if not ue[x.e] and not up[x.pr] then
+    ue[x.e]=true up[x.pr]=true
+    if x.e.u==us then return x.pr.o end
+   end
+  end
+ end
+ -- prompt livre mais proximo de uma posicao (nao pertence a outro ovo)
+ X.promptPerto=function(pos,uid,maxd)
+  local us=uid and tostring(uid)
+  local best,bd
+  for o in pairs(eggPrompts)do
+   if o.Parent and o.Enabled then
+    local pp=ppos(o)
+    if pp then
+     local d=(pp-pos).Magnitude
+     local ow=ownerOf(o)
+     if d<(maxd or 200) and (ow==nil or ow==us) and (not bd or d<bd) then best,bd=o,d end
+    end
+   end
+  end
+  return best
+ end
+ pickPrompt=function(alvo,uid)
+  local us=uid and tostring(uid)
+  if us then
+   local byId,idd
+   for o in pairs(eggPrompts)do
+    if o.Parent and o.Enabled and owns(o,us) then
+     local pp=ppos(o)
+     if pp then
+      local d=(pp-alvo).Magnitude
+      if not idd or d<idd then byId,idd=o,d end
+     end
+    end
+   end
+   if byId then return byId end
+   local t=tracked[us]
+   local tpos=(t and t.d and t.d.pos) or alvo
+   return matchFallback(us,tpos)
+  end
+  local best,bd
+  for o in pairs(eggPrompts)do
+   if o.Parent and o.Enabled then
+    local pp=ppos(o)
+    if pp then
+     local d=(pp-alvo).Magnitude
+     if d<60 and (not bd or d<bd) then best,bd=o,d end
+    end
+   end
+  end
+  return best
+ end
+end
+local sel={}
+for k,v in pairs(SETTINGS.filters) do if v and type(k)=="string" then sel[k:lower()]=true end end
+local function hasF()for _,v in pairs(sel)do if v then return true end end return false end
+local RETURN,RET_BUSY,RET_OK,RET_STOP,RET_RUNNING
+for _,p in ipairs({CG,LP:WaitForChild("PlayerGui")})do pcall(function()for _,n in ipairs({"WxV_Top10","WxV_AUTO","WxV_TESTE","WxV_Teleport","WxV_TP","WxV_ESP"})do local o=p:FindFirstChild(n)if o then o:Destroy()end end end)end
+local antiTrapEnabled=false
+local function disableTrapTouch(trap)
+ if not antiTrapEnabled or not trap then return end
+ pcall(function()
+  local touch=trap:FindFirstChild("TouchInterest",true)
+  if touch then touch:Destroy() end
+ end)
+end
+local trapConnection=nil
+local function setAntiTrap(on)
+ antiTrapEnabled=on
+ if trapConnection then trapConnection:Disconnect() trapConnection=nil end
+ if not on then return end
+ pcall(function()
+  for _,trap in ipairs(workspace:QueryDescendants("#PlayerTrap"))do disableTrapTouch(trap)end
+ end)
+ trapConnection=workspace.DescendantAdded:Connect(function(obj)
+  if not alive() then if trapConnection then trapConnection:Disconnect() trapConnection=nil end return end
+  if obj.Name=="PlayerTrap" then disableTrapTouch(obj) end
+ end)
+end
+local instantEnabled=false
+local instantConn=nil
+local originalHolds={}
+local function setInstant(on)
+ instantEnabled=on
+ if instantConn then instantConn:Disconnect() instantConn=nil end
+ if not on then
+  for prompt,duration in pairs(originalHolds) do
+   if prompt and prompt.Parent then pcall(function()prompt.HoldDuration=duration end)end
+  end
+  table.clear(originalHolds)
+  return
+ end
+ instantConn=game:GetService("ProximityPromptService").PromptButtonHoldBegan:Connect(function(prompt,player)
+  if not alive() then if instantConn then instantConn:Disconnect() instantConn=nil end return end
+  if player==LP and prompt and prompt.Name=="CarryAreaEgg" then
+   if originalHolds[prompt]==nil then originalHolds[prompt]=prompt.HoldDuration end
+   pcall(function()prompt.HoldDuration=0 end)
+  end
+ end)
+end
+local knockDisabled={}
+local function setKnockback(on)
+ local packages=RS:FindFirstChild("Packages")
+ local networking=packages and packages:FindFirstChild("Networking")
+ local ev=networking and networking:FindFirstChild("RE/RigSync/Refresh")
+ if not on then
+  for conn in pairs(knockDisabled) do
+   pcall(function()if conn.Enable then conn:Enable()end end)
+  end
+  table.clear(knockDisabled)
+  return
+ end
+ if not ev or type(getconnections)~="function" then return end
+ local ok,connections=pcall(getconnections,ev.OnClientEvent)
+ if not ok or type(connections)~="table" then return end
+ for _,conn in ipairs(connections)do
+  if not knockDisabled[conn] then
+   local success=pcall(function()conn:Disable()end)
+   if success then knockDisabled[conn]=true end
+  end
+ end
+end
+local espGui=nil
+local espOn=false
+local espObjs={}
+local espConns={}
+local espLoop=0
+local ESP_HL_MAX=1200
+local ESP_HL_N=20
+local function espRemove(p)
+ local o=espObjs[p]
+ if not o then return end
+ if o.hl then pcall(function()o.hl:Destroy()end) end
+ if o.bb then pcall(function()o.bb:Destroy()end) end
+ if o.orig and o.orig.Parent then pcall(function()o.orig.Enabled=true end) end
+ espObjs[p]=nil
+end
+local function espCreate(p)
+ if p==LP or not espOn or not espGui then return end
+ local char=p.Character
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ if not root then return end
+ local o0=espObjs[p]
+ if o0 and o0.root==root and o0.hl.Parent and o0.bb.Parent then return end
+ espRemove(p)
+ local hl=N("Highlight",char,{Name="WxV_ESP_HL",Adornee=char,FillTransparency=1,OutlineColor=NEON,OutlineTransparency=0,DepthMode=Enum.HighlightDepthMode.AlwaysOnTop})
+ local bb=N("BillboardGui",espGui,{Name="WxV_ESP_BB",Adornee=root,Size=UDim2.fromOffset(160,40),StudsOffset=Vector3.new(0,2.8,0),AlwaysOnTop=true,MaxDistance=2500})
+ local lbl=N("TextLabel",bb,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=p.DisplayName.."\n[--]",TextColor3=Color3.new(1,1,1),TextStrokeColor3=NEON,TextStrokeTransparency=0,Font=Enum.Font.BuilderSansExtraBold,TextSize=15,TextYAlignment=Enum.TextYAlignment.Top})
+ local orig
+ local head=char:FindFirstChild("Head")
+ if head then
+  for _,c in ipairs(head:GetChildren())do
+   if c:IsA("BillboardGui") then c.Enabled=false orig=c break end
+  end
+ end
+ espObjs[p]={hl=hl,bb=bb,lbl=lbl,orig=orig,root=root,name=p.DisplayName,last=-1,hlOn=true}
+end
+local function setESP(on)
+ espLoop+=1
+ local my=espLoop
+ espOn=on
+ for _,c in ipairs(espConns)do pcall(function()c:Disconnect()end) end
+ table.clear(espConns)
+ for p in pairs(espObjs)do espRemove(p) end
+ if not on then
+  if espGui then espGui:Destroy() espGui=nil end
+  return
+ end
+ if espGui then espGui:Destroy() end
+ espGui=N("ScreenGui",nil,{Name="WxV_ESP",ResetOnSpawn=false})
+ if not pcall(function()espGui.Parent=CG end) or not espGui.Parent then espGui.Parent=LP:WaitForChild("PlayerGui") end
+ espConns[#espConns+1]=PLAYERS.PlayerRemoving:Connect(espRemove)
+ task.spawn(function()
+  while espOn and my==espLoop and alive() do
+   pcall(function()
+    local myRoot=HRP()
+    local mp=myRoot and myRoot.Position
+    local lista={}
+    for _,p in ipairs(PLAYERS:GetPlayers())do
+     if p~=LP then
+      local c=p.Character
+      local r=c and c:FindFirstChild("HumanoidRootPart")
+      local o=espObjs[p]
+      if r then
+       if not o or o.root~=r or not o.hl.Parent or not o.bb.Parent then
+        pcall(espCreate,p)
+        o=espObjs[p]
+       end
+       if o then
+        lista[#lista+1]={o,mp and math.floor((mp-r.Position).Magnitude) or 0}
+       end
+      elseif o then
+       espRemove(p)
+      end
+     end
+    end
+    table.sort(lista,function(a,b)return a[2]<b[2] end)
+    for i,it in ipairs(lista)do
+     local o,d=it[1],it[2]
+     if d~=o.last then
+      o.last=d
+      o.lbl.Text=o.name.."\n["..d.." studs]"
+     end
+     local want=i<=ESP_HL_N and d<=ESP_HL_MAX
+     if want~=o.hlOn then
+      o.hlOn=want
+      o.hl.Enabled=want
+     end
+    end
+   end)
+   task.wait(.4)
+  end
+  if espOn and my==espLoop and not alive() then setESP(false) end
+ end)
+end
+local noAnimOn=false
+local noAnimTrackConn=nil
+local noAnimCharConn=nil
+local function noAnimApply()
+ local c=LP.Character
+ local hum=c and c:FindFirstChildOfClass("Humanoid")
+ local an=hum and hum:FindFirstChildOfClass("Animator")
+ if not an then return end
+ for _,t in ipairs(an:GetPlayingAnimationTracks())do pcall(function()t:Stop(0)end) end
+ if noAnimTrackConn then noAnimTrackConn:Disconnect() end
+ noAnimTrackConn=an.AnimationPlayed:Connect(function(t)
+  if noAnimOn and alive() then pcall(function()t:Stop(0)end) end
+ end)
+end
+local function setNoAnim(on)
+ noAnimOn=on
+ if on then
+  if not noAnimCharConn then
+   noAnimCharConn=LP.CharacterAdded:Connect(function()
+    task.wait(.5)
+    if noAnimOn and alive() then noAnimApply() end
+   end)
+  end
+  noAnimApply()
+ else
+  if noAnimTrackConn then noAnimTrackConn:Disconnect() noAnimTrackConn=nil end
+  local c=LP.Character
+  local hum=c and c:FindFirstChildOfClass("Humanoid")
+  if hum then pcall(function()hum:ChangeState(Enum.HumanoidStateType.Landed)end) end
+ end
+end
+local fpsApplied=false
+local function applyFPSBoost()
+ if fpsApplied then return end
+ fpsApplied=true
+ pcall(function()
+  local gs=UserSettings():GetService("UserGameSettings")
+  gs.SavedQualityLevel=Enum.SavedQualitySetting.QualityLevel1
+ end)
+ local Lighting=game:GetService("Lighting")
+ pcall(function()
+  for _,v in ipairs(Lighting:GetDescendants())do
+   if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("SunRaysEffect") or v:IsA("Atmosphere") or v:IsA("DepthOfFieldEffect") then
+    v:Destroy()
+   end
+  end
+  Lighting.GlobalShadows=false
+  Lighting.FogEnd=100000
+  Lighting.EnvironmentDiffuseScale=0
+  Lighting.EnvironmentSpecularScale=0
+ end)
+ task.spawn(function()
+  local n=0
+  for _,v in ipairs(workspace:GetDescendants())do
+   pcall(function()
+    if v:IsA("BasePart") then
+     v.Material=Enum.Material.SmoothPlastic
+     v.Reflectance=0
+    elseif v:IsA("Decal") or v:IsA("Texture") then
+     v.Transparency=1
+    elseif v:IsA("ParticleEmitter") or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") or v:IsA("Beam") or v:IsA("Trail") then
+     v.Enabled=false
+    end
+   end)
+   n+=1
+   if n%800==0 then task.wait() end
+  end
+ end)
+ pcall(function()setfpscap(9999)end)
+end
+local MISC_FUNCS={
+ ["AUTO PLACE EGG"]=function(on)FLAGS.place=on end,
+ ["AUTO HATCH"]=function(on)FLAGS.hatch=on end,
+ ["AUTO TREADMILL"]=function(on)FLAGS.tread=on end,
+ ["AUTO RETURN WITH CARRY"]=function(on)FLAGS.carryRet=on end,
+ ["AUTO SELL PET"]=function(on)FLAGS.sell=on end,
+ ["DIVINE ALERT"]=function(on)FLAGS.divine=on end,
+ ["ANTI TRAP"]=setAntiTrap,["INSTANT INTERACTION"]=setInstant,["ANTI KNOCKBACK"]=setKnockback,
+ ["ESP PLAYER"]=setESP,["NO ANIMATION"]=setNoAnim,["FPS BOOST"]=applyFPSBoost
+}
+local PK=RS:WaitForChild("Packages",10)
+local NET=PK and PK:WaitForChild("Networking",10)
+local RFc={}
+local function RF(n)if RFc[n]then return RFc[n]end local r=NET and NET:WaitForChild(n,5)RFc[n]=r return r end
+local function ESt()local ok,r=pcall(function()return require(RS.Client.EggState)end)return ok and r or nil end
+local mp
+local function meuPlot()
+if mp and mp.Parent then return mp end
+local pl=workspace:FindFirstChild("Plots")if not pl then return end
+for _,p in ipairs(pl:GetChildren())do
+local ok,nm=pcall(function()return p.PlotSign.PlayerPlotSign.Frame.PlayerName.Text end)
+if ok and(nm==LP.Name or nm==LP.DisplayName)then mp=p return p end
+end
+end
+
+local SELL={rar=SETTINGS.sellRar,list={}}
+local CategoryRarity={}
+do
+ local DEFAULT_RARS={"Common","Uncommon","Rare","Epic","Legendary","Mythic","Cosmic","Secret","Eternal","Divine"}
+ local have={}
+ for _,r in ipairs(DEFAULT_RARS) do SELL.list[#SELL.list+1]=r have[r:lower()]=true end
+ pcall(function()
+  local A=require(RS.Data.Assets)
+  local BR=A.ByRarity
+  if type(BR)=="table" then
+   for rar,pets in pairs(BR) do
+    local rs=tostring(rar)
+    if not have[rs:lower()] then have[rs:lower()]=true SELL.list[#SELL.list+1]=rs end
+    if type(pets)=="table" then
+     for k,v in pairs(pets) do
+      CategoryRarity[tostring(k)]=rs
+      if type(v)=="table" and v._id then CategoryRarity[tostring(v._id)]=rs end
+     end
+    end
+   end
+  end
+ end)
+end
+task.spawn(function()
+ local sellRemote
+ local pend={}
+ while alive() do
+  if FLAGS.sell then
+   pcall(function()
+    local sellSet,any={},false
+    for k,v in pairs(SELL.rar) do if v then sellSet[tostring(k):lower()]=true any=true end end
+    if not any then return end
+    if not sellRemote then sellRemote=NET and NET:FindFirstChild("RE/PetSatchel/SellSelection") end
+    if not sellRemote then return end
+    local uids={}
+    for _,c in ipairs({LP:FindFirstChild("Backpack"),LP.Character}) do
+     if c then
+      for _,t in ipairs(c:GetChildren()) do
+       if t:IsA("Tool") and t:GetAttribute("ItemType")=="Asset" and t:GetAttribute("Favorite")~=true then
+        local uid,cat=t:GetAttribute("UID"),t:GetAttribute("Category")
+        if uid and cat then
+         local r=CategoryRarity[tostring(cat)] or (X.getRar and X.getRar(tostring(cat)))
+         if r and sellSet[tostring(r):lower()] and not pend[tostring(uid)] then
+          pend[tostring(uid)]=os.clock()
+          uids[#uids+1]=tostring(uid)
+         end
+        end
+       end
+      end
+     end
+    end
+    for i=1,#uids,512 do
+     local b={}
+     for j=i,math.min(i+511,#uids) do b[#b+1]=uids[j] end
+     sellRemote:FireServer({Assets=b,Eggs={}})
+    end
+    for u,t in pairs(pend) do if os.clock()-t>20 then pend[u]=nil end end
+   end)
+  end
+  task.wait(5)
+ end
+end)
+
+local hooked
+local function findfn(nu,nc)local s,gc=pcall(getgc)if not s then return end for _,f in next,gc do if typeof(f)=="function"and islclosure(f)then local u,k=debug.getupvalues(f),debug.getconstants(f)if u and #u==nu and k and #k==nc then return f end end end end
+local function instalarBypassEsteira()
+ if G.WxV_TreadBypassInstalled then hooked=true return true end
+ if type(getgc)~="function" or type(hookfunction)~="function" or type(islclosure)~="function" then
+  return false
+ end
+ local ok=pcall(function()
+  local f=findfn(19,15)
+  local v7=f and debug.getupvalue(f,2)
+  if type(v7)~="function" then error("x") end
+  local original
+  local wrapper=type(newcclosure)=="function" and newcclosure or function(fn)return fn end
+  original=hookfunction(v7,wrapper(function(a,b)
+   if b and typeof(b)=="table" then pcall(setmetatable,b,{}) end
+   return original(a,b)
+  end))
+  hooked=true
+  G.WxV_TreadBypassInstalled=true
+ end)
+ return ok
+end
+task.spawn(function()
+ for _=1,12 do
+  if not alive() or G.WxV_TreadBypassInstalled then break end
+  if instalarBypassEsteira() then break end
+  task.wait(2)
+ end
+end)
+local function ligar()
+ if G.wxv_speedconn then return end
+ G.wxv_speedconn=RUN.Heartbeat:Connect(function()local c=LP.Character local h=c and c:FindFirstChildOfClass("Humanoid")if h then h.WalkSpeed=430 end end)
+end
+local function desligar()
+if G.wxv_speedconn then pcall(function()G.wxv_speedconn:Disconnect()end)G.wxv_speedconn=nil end
+local c=LP.Character local h=c and c:FindFirstChildOfClass("Humanoid")if h then h.WalkSpeed=16 end
+end
+local onTread=false
+local treadRetryAt=0
+local treadMountedAt=0
+local treadAwaySince=nil
+local lastSpeed=0
+local TR={near=15,confirm=0.6,stall=3,grace=2,fails=0}
+local TREAD_FAR=300
+local function treadmillDistance()
+ local plot=meuPlot()
+ local base=plot and plot:FindFirstChild("TreadmillBottom",true)
+ local root=HRP()
+ if not base or not root then return nil end
+ local ok,position=pcall(function()
+  return base:IsA("BasePart") and base.Position or base:GetPivot().Position
+ end)
+ if not ok then return nil end
+ return (root.Position-position).Magnitude
+end
+task.spawn(function()
+ local ev=NET and NET:WaitForChild("RE/Treadmill/SpeedGained",15)
+ if ev then
+  ev.OnClientEvent:Connect(function()
+   if alive() then lastSpeed=os.clock() TR.fails=0 end
+  end)
+ end
+end)
+local function rewear()
+ local rf=RF("RF/Treadmill/AskWearStill")
+ if not rf then return false end
+ pcall(function()
+  if rf:IsA("RemoteFunction") then return rf:InvokeServer() end
+  rf:FireServer()
+ end)
+ lastSpeed=os.clock()
+ return true
+end
+local function irEsteiraCore(cancelado)
+local plot=meuPlot()if not plot then return false end
+local al=plot:FindFirstChild("TreadmillBottom",true)if not al then return false end
+local center=al:IsA("BasePart") and al.Position or al:GetPivot().Position
+local topPart=al:IsA("BasePart") and al or nil
+for _,obj in ipairs(plot:GetDescendants()) do
+ if obj:IsA("BasePart") and obj.Name:lower():find("treadmill",1,true) then
+  local dy=obj.Position.Y+obj.Size.Y/2
+  local dXZ=(Vector2.new(obj.Position.X,obj.Position.Z)-Vector2.new(center.X,center.Z)).Magnitude
+  if dXZ<8 and (not topPart or dy>topPart.Position.Y+topPart.Size.Y/2) then topPart=obj end
+ end
+end
+local surfaceY=topPart and (topPart.Position.Y+topPart.Size.Y/2) or center.Y
+local pos=Vector3.new(center.X,surfaceY+2.9,center.Z)
+local r=HRP()
+local char=LP.Character
+local hum=char and char:FindFirstChildOfClass("Humanoid")
+if not r or not hum then return false end
+if PRE() or (cancelado and cancelado()) then return false end
+if (r.Position-pos).Magnitude>15 then
+ ligar()
+ r.AssemblyLinearVelocity=Vector3.zero
+ r.CFrame=CFrame.new(pos+Vector3.new(10,5,0))
+ task.wait(.12)
+ desligar()
+end
+local t0=os.clock()
+local chegou=false
+while alive() and os.clock()-t0<8 do
+ if PRE() or (cancelado and cancelado()) then return false end
+ local h=HRP()
+ if not h or hum.Health<=0 then return false end
+ local d=Vector3.new(h.Position.X-pos.X,0,h.Position.Z-pos.Z).Magnitude
+ if d<=1.35 then chegou=true break end
+ hum:MoveTo(pos)
+ task.wait(.03)
+end
+if not chegou then
+ onTread=false
+ return false
+end
+if alive() and HRP() then
+ local root=HRP()
+ local hipHeight=hum.HipHeight or 2
+ local target=Vector3.new(pos.X,surfaceY+hipHeight+root.Size.Y/2+0.15,pos.Z)
+ root.AssemblyLinearVelocity=Vector3.zero
+ root.CFrame=CFrame.new(target,target+root.CFrame.LookVector)
+end
+rewear()
+onTread=true
+treadMountedAt=os.clock()
+treadAwaySince=nil
+lastSpeed=os.clock()
+TR.fails=0
+return true
+end
+local function irEsteira(cancelado)
+ local ctl={on=true}
+ task.spawn(function()
+  while ctl.on and alive() do
+   local d=treadmillDistance()
+   if d and d<=60 then pcall(rewear) end
+   task.wait(.4)
+  end
+ end)
+ local ok,res=pcall(irEsteiraCore,cancelado)
+ ctl.on=false
+ return ok and res
+end
+local function irEsteiraAuto()
+ if PRE() then return false end
+ local dist=treadmillDistance()
+ if dist and dist>TREAD_FAR then
+  local safe=GETSAFE()
+  local root=HRP()
+  if safe and root and (root.Position-safe).Magnitude>12 then
+   if not tweenTo(safe+Vector3.new(0,3,0),500) then return false end
+  end
+ end
+ if PRE() then return false end
+ return irEsteira()
+end
+local ownDoffDepth=0
+local askDoffRemote=RF("RF/Treadmill/AskDoff")
+local function doffExternoDetectado()
+ if not alive() or ownDoffDepth>0 then return end
+ onTread=false
+ treadAwaySince=nil
+ if FLAGS.tread then treadRetryAt=os.clock()+0.25 end
+end
+G.WxV_HubExternalDoff=doffExternoDetectado
+G.WxV_AskDoffTarget=askDoffRemote
+if not G.WxV_AskDoffHookInstalled then
+ if askDoffRemote and type(hookmetamethod)=="function" and type(getnamecallmethod)=="function" then
+  local previous
+  local wrap=type(newcclosure)=="function" and newcclosure or function(f)return f end
+  local ok=pcall(function()
+   previous=hookmetamethod(game,"__namecall",wrap(function(self,...)
+    local method=getnamecallmethod()
+    if self==G.WxV_AskDoffTarget and (method=="InvokeServer" or method=="FireServer") then
+     local monitor=G.WxV_AskDoffCallback
+     if type(monitor)=="function" then pcall(monitor) end
+     local hub=G.WxV_HubExternalDoff
+     if type(hub)=="function" then pcall(hub) end
+    end
+    return previous(self,...)
+   end))
+  end)
+  if ok and type(previous)=="function" then
+   G.WxV_AskDoffHookInstalled=true
+  end
+ end
+else
+ local oldCallback=G.WxV_AskDoffCallback
+ local bridge
+ bridge=function(...)
+  if type(oldCallback)=="function" then pcall(oldCallback,...) end
+  local hub=G.WxV_HubExternalDoff
+  if type(hub)=="function" then pcall(hub) end
+ end
+ G.WxV_AskDoffCallback=bridge
+end
+local function doff(force)
+if not onTread and not force then return end
+local rf=RF("RF/Treadmill/AskDoff")
+if rf then
+ ownDoffDepth+=1
+ pcall(function()return rf:InvokeServer()end)
+ ownDoffDepth-=1
+end
+onTread=false
+treadAwaySince=nil
+end
+
+local PL={Esp=6,Mar=7,Alt=4,Dist=18,Tol=3}
+local tent={}
+local plotU
+pcall(function()plotU=getupvalues(require(RS.Controllers.Game.Eggs.EggPlacementController).Start)[3]end)
+local function getPlot()
+if not plotU then
+ pcall(function()plotU=getupvalues(require(RS.Controllers.Game.Eggs.EggPlacementController).Start)[3]end)
+end
+if not plotU then return end
+local ok,r=pcall(function()return plotU.ResolvePlot(LP)end)
+if ok and r and r.PetArea and r.CenterPoint then return r end
+end
+local function myRecs()
+local E=ESt()if not E then return end
+local ok,g=pcall(function()return E.ReadOwnedEggs()end)
+if not ok or type(g)~="table"then return end
+for _,x in pairs(g)do if type(x)=="table"and tonumber(x.OwnerUserId)==LP.UserId and type(x.Records)=="table"then return x.Records end end
+end
+local function getEgg()
+local rc=myRecs()if not rc then return end
+for uid,r in pairs(rc)do if type(uid)=="string"and type(r)=="table"and not r.Placement and os.clock()>=(tent[uid]or 0)then return uid,r.AssetCategory or"Egg"end end
+end
+local function freePos(plot)
+local rc=myRecs()if not rc then return end
+local oc={}
+for _,r in pairs(rc)do if type(r)=="table"and type(r.Placement)=="table"and typeof(r.Placement.LocalCFrame)=="CFrame"then oc[#oc+1]=r.Placement.LocalCFrame.Position end end
+local a=plot.PetArea
+local w,d=math.max(0,a.Size.X-PL.Mar*2),math.max(0,a.Size.Z-PL.Mar*2)
+local cl,ln=math.max(1,math.floor(w/PL.Esp)+1),math.max(1,math.floor(d/PL.Esp)+1)
+for i=0,cl*ln-1 do
+local x=math.clamp(-w/2+(i%cl)*PL.Esp,-w/2,w/2)
+local z=math.clamp(-d/2+math.floor(i/cl)*PL.Esp,-d/2,d/2)
+local cf=plot.CenterPoint.CFrame:ToObjectSpace(CFrame.new(a.CFrame:PointToWorldSpace(Vector3.new(x,0,z)))*CFrame.Angles(0,math.rad(90),0))
+local busy=false
+for _,p in ipairs(oc)do local dx,dz=cf.Position.X-p.X,cf.Position.Z-p.Z if math.sqrt(dx*dx+dz*dz)<=PL.Tol then busy=true break end end
+if not busy then return cf end
+end
+end
+local function equipado(uid)local c=LP.Character if not c then return false end for _,i in ipairs(c:GetChildren())do if i:IsA("Tool")and i:GetAttribute("UID")==uid then return true end end return false end
+local function placeUm()
+if PRE() then return false end
+local plot=getPlot()if not plot then return false end
+local cf=freePos(plot)if not cf then return false end
+local uid=getEgg()if not uid then return false end
+local c=LP.Character local r=c and c:FindFirstChild("HumanoidRootPart")if not r then return false end
+local d=plot.PetArea.Position+Vector3.new(0,PL.Alt,0)
+if(r.Position-d).Magnitude>PL.Dist then
+ if not aproximar(d)then return false end
+ if PRE() then return false end
+ if not tpPos(d)then return false end
+ task.wait(.2)
+ if PRE() then return false end
+end
+local Wr,Pr=RF("RF/EggWorld/AskWearTool"),RF("RF/EggWorld/AskPlaceEgg")
+if not Wr or not Pr then return false end
+if not equipado(uid)then
+local ok,res=pcall(function()return Wr:InvokeServer(uid)end)
+if not ok or res==false then tent[uid]=os.clock()+5 return false end
+local t=os.clock()while os.clock()-t<3 and not equipado(uid) and not PRE() do task.wait(.05)end
+if PRE() then return false end
+if not equipado(uid)then tent[uid]=os.clock()+5 return false end
+task.wait(.3)
+if PRE() then return false end
+end
+local ok,res=pcall(function()return Pr:InvokeServer({Uid=uid,LocalCFrame=cf})end)
+tent[uid]=os.clock()+(ok and res==true and 3 or 5)
+return ok and res==true
+end
+local function placeAll()
+local n=0
+for _=1,30 do if not alive() or PRE() then break end if placeUm()then n+=1 task.wait(.3)else break end end
+return n
+end
+local function temPlace()
+local plot=getPlot()if not plot then return false end
+if not freePos(plot)then return false end
+return getEgg()~=nil
+end
+
+local HC={H=4,Arr=.5,Del=2,Retry=5,Dist=200}
+local retryAt={}
+local function eggPos(u)
+local f=workspace:FindFirstChild("PlacedEggRenders")
+local m=f and f:FindFirstChild(tostring(LP.UserId).."_"..u)
+if not m then return end
+local ok,p=pcall(function()return m:IsA("Model")and m:GetPivot().Position or m.Position end)
+return ok and p or nil
+end
+local function readyEggs()
+local out={}
+local E=ESt()if not E then return out end
+local ok,g=pcall(function()return E.ReadOwnedEggs()end)
+if not ok or type(g)~="table"then return out end
+for _,x in pairs(g)do
+if type(x)=="table"and tonumber(x.OwnerUserId)==LP.UserId then
+for u,r in pairs(x.Records or{})do
+u=tostring(u)
+local ok2,rd=pcall(function()return E.IsReadyToHatch(u)end)
+if ok2 and rd==true then out[#out+1]={u=u,n=tostring(type(r)=="table"and r.AssetCategory or"Egg")}end
+end
+end
+end
+return out
+end
+local hatchBusy={}
+local hatchWorkers=0
+local HATCH_PARALLEL_LIMIT=3
+local hatchAreaReady=false
+local function hatchDue()
+ for _,e in ipairs(readyEggs()) do
+  if os.clock()>=(retryAt[e.u] or 0) and not hatchBusy[e.u] then return true end
+ end
+ return false
+end
+local function hatchRemote(e)
+ if PRE() or not alive() or not FLAGS.hatch then return false end
+ local E=ESt()
+ if not E then return false end
+ local ok,rd=pcall(function()return E.IsReadyToHatch(e.u)end)
+ if not(ok and rd==true) then return false end
+ local Hr,Fr=RF("RF/EggWorld/AskHatch"),RF("RF/EggWorld/AskFinishHatch")
+ if not Hr or not Fr then return false end
+ local ok1,acc=pcall(function()return Hr:InvokeServer(e.u)end)
+ if not(ok1 and acc) then return false end
+ task.wait(HC.Del)
+ local ok2,fin=pcall(function()return Fr:InvokeServer(e.u)end)
+ return ok2 and fin and true or false
+end
+local function hatchNearby()
+ if PRE() or not alive() or not FLAGS.hatch or not hatchAreaReady or ACTIVE_TASK~="HATCH" then return end
+ local root=HRP()
+ if not root then return end
+ for _,e in ipairs(readyEggs()) do
+  if hatchWorkers>=HATCH_PARALLEL_LIMIT then break end
+  local pos=eggPos(e.u)
+  if pos and (root.Position-pos).Magnitude<=HC.Dist and not hatchBusy[e.u]
+   and os.clock()>=(retryAt[e.u] or 0) then
+   hatchBusy[e.u]=true
+   hatchWorkers+=1
+   task.spawn(function()
+    local ok,result=pcall(hatchRemote,e)
+    retryAt[e.u]=(ok and result) and nil or (os.clock()+HC.Retry)
+    hatchBusy[e.u]=nil
+    hatchWorkers-=1
+   end)
+  end
+ end
+end
+local function hatchOne(e)
+ if PRE() or not FLAGS.hatch or hatchBusy[e.u] then return false end
+ local E=ESt()
+ if not E then return false end
+ local ok,rd=pcall(function()return E.IsReadyToHatch(e.u)end)
+ if not(ok and rd==true) then return false end
+ local pos=eggPos(e.u)
+ local root=HRP()
+ if not pos or not root then return false end
+ if (root.Position-(pos+Vector3.new(0,HC.H,0))).Magnitude>5 then
+  if not tweenTo(pos+Vector3.new(0,HC.H,0)) then return false end
+  task.wait(HC.Arr)
+ end
+ if PRE() or not FLAGS.hatch then return false end
+ if hatchBusy[e.u] then return true end
+ hatchBusy[e.u]=true
+ local ok2,result=pcall(hatchRemote,e)
+ hatchBusy[e.u]=nil
+ return ok2 and result or false
+end
+task.spawn(function()
+ while alive() do
+  if FLAGS.hatch and not PRE() then
+   pcall(hatchNearby)
+  end
+  task.wait(.35)
+ end
+end)
+
+do
+local running,armado,retOk,MAXS=false,false,false,600
+local ORDEM={"Forest","Lake","Desert","Jungle","Snow","Volcano","Abyss Ocean","Prehistoric","Cosmic","Cherry Blossom","Titan Temple","Light Dark","Enchanted Forest"}
+local function nk(s)return(tostring(s):lower():gsub("%s",""))end
+local MAPA={}for i,n in ipairs(ORDEM)do MAPA[nk(n)]=i end
+local function prevIdx(i)return i==5 and 3 or i-1 end
+local function mover(pos)
+for _=1,30 do
+local h=HRP()if not h then return false end
+local diff=pos-h.Position local d=diff.Magnitude
+if d<.5 then return true end
+local alvo=d>MAXS and h.Position+diff.Unit*MAXS or pos
+h.AssemblyLinearVelocity=Vector3.zero h.AssemblyAngularVelocity=Vector3.zero
+local c=LP.Character
+for _=1,3 do if not c then break end pcall(function()c:PivotTo(CFrame.new(alvo))end)task.wait(.02)end
+if alvo==pos then return true end
+task.wait(.03)
+end
+return true
+end
+local function lerArea()
+local a=LP:GetAttribute("AreaId")or LP:GetAttribute("Area")
+if a and a~=""then return tostring(a)end
+local c=LP.Character
+if c then local x=c:GetAttribute("AreaId")or c:GetAttribute("Area")if x and x~=""then return tostring(x)end end
+end
+local function posOf(a)
+local r local b=a:FindFirstChild("Bounds")
+if b then if b:IsA("BasePart")then r=b.Position elseif b:IsA("Model")then local ok,p=pcall(function()return b:GetPivot().Position end)if ok then r=p end end end
+if not r then local s,n=Vector3.zero,0 for _,o in ipairs(a:GetDescendants())do if o:IsA("BasePart")then s+=o.Position n+=1 end end if n>0 then r=s/n end end
+return r
+end
+local FOREST_FIXO=Vector3.new(594.86,71.73,-400.05)
+local SAFE_FIXO=Vector3.new(534.54,71.73,-370.04)
+X.FOREST_FIXO,X.SAFE_FIXO=FOREST_FIXO,SAFE_FIXO
+local aC={}
+local function getAreaPos(nome)
+local key=nk(nome)if key=="forest" then return FOREST_FIXO end if aC[key]then return aC[key]end
+local w=workspace:FindFirstChild("World")local a=w and w:FindFirstChild("Areas")local g=a and a:FindFirstChild("GuardAreas")
+if not g then return end
+local list={}
+for _,c in ipairs(g:GetChildren())do if nk(c.Name)==key then local p=posOf(c)if p then list[#list+1]=p end end end
+if #list==0 then return end
+if #list==1 then aC[key]=list[1]return list[1]end
+local h=HRP()local best,bd
+for _,p in ipairs(list)do local d=h and(p-h.Position).Magnitude or 0 if not bd or d<bd then best,bd=p,d end end
+return best
+end
+local sz
+local function getSafe()
+if SAFE_FIXO then return SAFE_FIXO end
+if sz then return sz end
+local w=workspace:FindFirstChild("World")local a=w and w:FindFirstChild("Areas")local e=a and a:FindFirstChild("EggCarryBounds")local s=e and e:FindFirstChild("SafeZone")
+if not s then return end
+sz=posOf(s)or(s:IsA("BasePart")and s.Position)
+return sz
+end
+GETSAFE=getSafe
+IN_AREA=function()local a=lerArea()return a~=nil and MAPA[nk(a)]~=nil end
+local DR
+if NET then for _,v in ipairs(NET:GetDescendants())do if(v:IsA("RemoteFunction")or v:IsA("RemoteEvent"))and v.Name:find("AskFieldEggDrop",1,true)then DR=v break end end end
+local function drop()
+ if not DR then return false end
+ pcall(function()
+  if DR:IsA("RemoteFunction") then DR:InvokeServer({Reason="PlayerRequest"}) else DR:FireServer({Reason="PlayerRequest"}) end
+ end)
+ return true
+end
+X.nk,X.MAPA,X.ORDEM,X.prevIdx,X.lerArea,X.getAreaPos,X.getSafe,X.drop=nk,MAPA,ORDEM,prevIdx,lerArea,getAreaPos,getSafe,drop
+local prompts,cd={},{}
+local function resolve(p)local o=p.Parent if not o then return end if o:IsA("BasePart")or o:IsA("Attachment")then return o end if o:IsA("Model")then return o.PrimaryPart or o:FindFirstChildWhichIsA("BasePart",true)end end
+local function addP(o)if o:IsA("ProximityPrompt")and o.Name=="CarryAreaEgg"then local pt=resolve(o)if pt then prompts[o]=pt end end end
+for _,o in ipairs(workspace:GetDescendants())do addP(o)end
+workspace.DescendantAdded:Connect(function(o)if alive() then addP(o) end end)
+workspace.DescendantRemoving:Connect(function(o)prompts[o]=nil cd[o]=nil end)
+local function atvP(p)local n=tick()if cd[p]and n-cd[p]<.05 then return end cd[p]=n pcall(function()p.HoldDuration=0 p.RequiresLineOfSight=false p.MaxActivationDistance=50 end)if fireproximityprompt then pcall(fireproximityprompt,p)end end
+local function ativarPerto()
+ local h=HRP()
+ if not h then return end
+ for p,pt in pairs(prompts)do
+  if p.Parent and p.Enabled and pt.Parent then
+   local bp=pt:IsA("Attachment")and pt.WorldPosition or pt.Position
+   if (bp-h.Position).Magnitude<=40 then
+    atvP(p)
+    task.wait(.05)
+   end
+  end
+ end
+end
+local ultimoCarry=false
+X.isCarrying=function()return ultimoCarry end
+task.spawn(function()
+while alive()do
+ if not(armado or X.spamFlag)then task.wait(.15)
+ else
+  task.wait(.3)
+  local h=HRP()
+  if h then
+   local tg=X.target
+   if tg.pos then
+    local pr=pickPrompt(tg.pos,tg.uid)
+    local pp=pr and X.ppos(pr)
+    if pp and (pp-h.Position).Magnitude<=40 then atvP(pr) end
+   end
+   if armado then
+    for p,pt in pairs(prompts)do
+     if p.Parent and p.Enabled and pt.Parent then
+      local bp=pt:IsA("Attachment")and pt.WorldPosition or pt.Position
+      if (bp-h.Position).Magnitude<=40 then atvP(p) end
+     end
+    end
+   end
+  end
+ end
+end
+end)
+local function onCarry()
+if running then return end running=true retOk=false
+task.spawn(function()
+local desconhecida,semPos=0,0
+while running and alive() do
+ local a=lerArea()local idx=a and MAPA[nk(a)]
+ if not idx then
+  desconhecida+=1
+  if desconhecida>300 then break end
+  task.wait(.1)
+  continue
+ end
+ desconhecida=0
+ pcall(ativarPerto)
+ if idx<=1 then retOk=drop() ultimoCarry=false break end
+ if idx<=3 then
+  local s=getSafe()
+  if s then mover(s+Vector3.new(0,3,0)) end
+  task.wait(.15)
+  retOk=drop()
+  ultimoCarry=false
+  break
+ end
+ local prev=ORDEM[prevIdx(idx)]
+ local pos=getAreaPos(prev)
+ if not pos then
+  semPos+=1
+  if semPos>40 then break end
+  task.wait(.25)
+  continue
+ end
+ semPos=0
+ mover(pos+Vector3.new(0,3,0))
+ local t0,alvo=tick(),nk(prev)
+ while tick()-t0<5 do local c=lerArea()if c and nk(c)==alvo then break end task.wait(.03)end
+ pcall(ativarPerto)
+ task.wait(.3)
+ retOk=drop()
+ task.wait(.1)
+end
+running=false
+end)
+end
+task.spawn(function()
+local ev
+for _=1,21 do if NET then for _,v in ipairs(NET:GetDescendants())do if v:IsA("RemoteEvent")and v.Name:find("FieldEggCarry",1,true)then ev=v break end end end if ev then break end task.wait(3)end
+if ev then ev.OnClientEvent:Connect(function(d)if not alive()or type(d)~="table"then return end local c=d.IsCarrying==true if c and not ultimoCarry and armado and not running then onCarry()end ultimoCarry=c end)end
+end)
+RET_BUSY=function()return running or armado end
+RET_OK=function()return retOk end
+RET_STOP=function()armado=false running=false end
+RET_RUNNING=function()return running end
+RETURN=function(force)
+if running then return end
+retOk=false armado=true
+if ultimoCarry then onCarry()end
+task.spawn(function()
+local t=tick()
+while not running and armado and tick()-t<8 do
+ if ultimoCarry then onCarry() break end
+ if force and tick()-t>1.2 then onCarry() break end
+ task.wait(.05)
+end
+while running do task.wait(.1)end
+armado=false
+end)
+end
+end
+
+do
+local nk,MAPA,ORDEM,prevIdx=X.nk,X.MAPA,X.ORDEM,X.prevIdx
+local lerArea,getAreaPos,getSafe,drop=X.lerArea,X.getAreaPos,X.getSafe,X.drop
+local MAXS=600
+local running,ultimoCarry=false,false
+local function armado()return FLAGS.carryRet end
+local function mover(pos)
+ for _=1,30 do
+  if not running or not armado() then return false end
+  local h=HRP()
+  if not h then return false end
+  local diff=pos-h.Position
+  local d=diff.Magnitude
+  if d<.5 then return true end
+  local alvo=d>MAXS and h.Position+diff.Unit*MAXS or pos
+  h.AssemblyLinearVelocity=Vector3.zero
+  h.AssemblyAngularVelocity=Vector3.zero
+  local c=LP.Character
+  for _=1,3 do
+   if not c or not running or not armado() then break end
+   pcall(function()c:PivotTo(CFrame.new(alvo))end)
+   task.wait(.02)
+  end
+  if (alvo-pos).Magnitude<.01 then return true end
+  task.wait(.03)
+ end
+ return false
+end
+local prompts,cd={},{}
+local function resolve(p)
+ local o=p.Parent
+ if not o then return end
+ if o:IsA("BasePart") or o:IsA("Attachment") then return o end
+ if o:IsA("Model") then return o.PrimaryPart or o:FindFirstChildWhichIsA("BasePart",true) end
+end
+local function addP(o)
+ if o:IsA("ProximityPrompt") and o.Name=="CarryAreaEgg" then
+  local pt=resolve(o)
+  if pt then prompts[o]=pt end
+ end
+end
+for _,o in ipairs(workspace:GetDescendants())do addP(o) end
+workspace.DescendantAdded:Connect(function(o)if alive() then addP(o) end end)
+workspace.DescendantRemoving:Connect(function(o)prompts[o]=nil cd[o]=nil end)
+local function atvP(p)
+ local n=tick()
+ if cd[p] and n-cd[p]<.05 then return end
+ cd[p]=n
+ pcall(function()p.HoldDuration=0 p.RequiresLineOfSight=false p.MaxActivationDistance=50 end)
+ if fireproximityprompt then pcall(fireproximityprompt,p) end
+end
+task.spawn(function()
+ while alive() do
+  if not running or not armado() then task.wait(.1)
+  else
+   task.wait(.3)
+   local h=HRP()
+   if h and running and armado() then
+    for p,pt in pairs(prompts)do
+     if not running or not armado() then break end
+     if p.Parent and p.Enabled and pt.Parent then
+      local bp=pt:IsA("Attachment") and pt.WorldPosition or pt.Position
+      if (bp-h.Position).Magnitude<=40 then atvP(p) end
+     end
+    end
+   end
+  end
+ end
+end)
+local function onCarry()
+ if not armado() or running then return end
+ running=true
+ task.spawn(function()
+  local desconhecida,semPos=0,0
+  while running and armado() and alive() do
+   local a=lerArea()
+   local idx=a and MAPA[nk(a)]
+   if not idx then
+    desconhecida+=1
+    if desconhecida>300 then break end
+    task.wait(.1)
+    continue
+   end
+   desconhecida=0
+   if idx<=1 then
+    drop()
+    task.wait(.5)
+    break
+   end
+   if idx<=3 then
+    local s=getSafe()
+    if s then mover(s+Vector3.new(0,3,0)) end
+    if not running or not armado() then break end
+    task.wait(.15)
+    drop()
+    task.wait(.5)
+    break
+   end
+   local prev=ORDEM[prevIdx(idx)]
+   local pos=getAreaPos(prev)
+   if not pos then
+    semPos+=1
+    if semPos>40 then break end
+    task.wait(.25)
+    continue
+   end
+   semPos=0
+   mover(pos+Vector3.new(0,3,0))
+   if not running or not armado() then break end
+   local t0=tick()
+   local alvo=nk(prev)
+   while running and armado() and tick()-t0<5 do
+    local c=lerArea()
+    if c and nk(c)==alvo then break end
+    task.wait(.03)
+   end
+   if not running or not armado() then break end
+   task.wait(.3)
+   drop()
+   task.wait(.5)
+  end
+  running=false
+ end)
+end
+task.spawn(function()
+ local ev
+ for _=1,21 do
+  if NET then
+   for _,v in ipairs(NET:GetDescendants())do
+    if v:IsA("RemoteEvent") and v.Name:find("FieldEggCarry",1,true) then ev=v break end
+   end
+  end
+  if ev then break end
+  task.wait(3)
+ end
+ if not ev then return end
+ ev.OnClientEvent:Connect(function(d)
+  if not alive() or type(d)~="table" then return end
+  local c=d.IsCarrying==true
+  if c and not ultimoCarry and armado() and not running and ACTIVE_TASK~="GO" and ACTIVE_TASK~="FARM" and not (RET_BUSY and RET_BUSY()) then
+   onCarry()
+  end
+  ultimoCarry=c
+ end)
+end)
+X.carryRunning=function()return running end
+end
+
+local EXPOENTE,STILL_TIME,MOVE_TOL=1.85,0.6,1.0
+local SOM_ABRIR,VOL_ABRIR,SOM_CLICK,VOL_CLICK="rbxassetid://139746569667955",3,"rbxassetid://87437544236708",1
+local IMG_BOLA,BOLA_TAM="rbxassetid://130772762815497",56
+local MUT={Silver=1.2,Golden=2.5,Rainbow=3.05,Bloom=1.5,["Spirit Bloom"]=3.0,Fractured=2.75,Scrambled=2.75,Parasite=3.0}
+local raridadeDB={}
+pcall(function()
+if getreg then for _,v in pairs(getreg())do if type(v)=="table"then
+if v.Directory then for nome,d in pairs(v.Directory)do if type(d)=="table"and d.Rarity then local r=d.Rarity if type(r)=="table"and r.Name then raridadeDB[nome]=tostring(r.Name)elseif type(r)=="string"then raridadeDB[nome]=r end end end end
+if v.ByRarity then for rar,pets in pairs(v.ByRarity)do if type(pets)=="table"then for _,pd in pairs(pets)do if type(pd)=="table"and pd._id then raridadeDB[pd._id]=tostring(rar)end end end end end
+end end end
+end)
+local function getRaridade(nome)
+local r=raridadeDB[nome]if r then return tostring(r)end
+local fb={Imp="Cosmic",["Demon Hound"]="Cosmic",["Sacred Moth"]="Cosmic",Peacock="Cosmic",Moth="Cosmic",Koi="Cosmic",["Spirit Panda"]="Cosmic",["Astral Jackalope"]="Cosmic",Mantis="Cosmic",Triceratops="Cosmic",["Snowy Owl"]="Cosmic",Rhino="Cosmic",Bronco="Cosmic",["Spirit Hare"]="Cosmic",Tralaledon="Secret",Gargoyle="Secret",["Dark Gargoyle"]="Secret",Cerberus="Secret",Toro="Mythic",["Enchanted Bluejay"]="Mythic"}
+return fb[nome]or"Common"
+end
+X.getRar=getRaridade
+local function multMut(e)
+local m=1
+if type(e.Mutations)=="table"and next(e.Mutations)~=nil then for _,v in pairs(e.Mutations)do m=m*(MUT[tostring(v)]or 1)end
+elseif e.BaseMutation and e.BaseMutation~="None"then m=m*(MUT[tostring(e.BaseMutation)]or 1)end
+if e.HasParasite==true then m=m*MUT.Parasite end
+return m
+end
+local function fmt(n)local u,i={"","K","M","B","T","Qa","Qi"},1 while n>=1000 and i<#u do n=n/1000 i=i+1 end local s=string.format("%.2f",n):gsub("0+$",""):gsub("%.$","")return s..u[i]end
+local RAR={Cosmic={txt=Color3.fromRGB(120,180,255),bg=Color3.fromRGB(20,50,120)},Secret={txt=Color3.new(1,1,1),bg=Color3.fromRGB(40,40,40)},Eternal={txt=Color3.fromRGB(190,125,255),bg=Color3.fromRGB(75,25,125)},Divine={txt=Color3.fromRGB(255,240,130),bg=Color3.fromRGB(130,90,10)},Mythic={txt=Color3.fromRGB(255,170,170),bg=Color3.fromRGB(120,30,30)},Common={txt=Color3.fromRGB(200,200,200),bg=Color3.fromRGB(60,60,60)}}
+local idx,aidx,ready={},{},false
+task.spawn(function()
+local n=0
+for _,o in ipairs(RS:GetDescendants())do
+if o:IsA("Model")then idx[o.Name]=idx[o.Name]or{}table.insert(idx[o.Name],o)
+elseif o:IsA("Animation")then local a=o for _=1,4 do a=a.Parent if not a then break end local l=aidx[a.Name]or{}aidx[a.Name]=l if#l<12 then l[#l+1]=o end end end
+n+=1 if n%1500==0 then task.wait()end
+end
+ready=true
+end)
+local function score(m)local p=m:GetFullName():lower()local egg=p:find("egg",1,true)local pet=p:find("pet",1,true)or p:find("animal",1,true)if egg and not pet then return nil end return pet and(egg and 5 or 10)or 0 end
+local function addNames(t,v)if type(v)=="string"and v~=""then t[#t+1]=v elseif type(v)=="table"then for _,k in ipairs({"_id","DisplayName","Name"})do if type(v[k])=="string"then t[#t+1]=v[k]end end end end
+local function findModel(cat,a)
+local t0=os.clock()while not ready and os.clock()-t0<15 do task.wait(.2)end
+local t={}
+if type(a)=="table"then
+for _,k in ipairs({"Model","PetModel","Pet","PetId","PetName","ModelName"})do local v=a[k]if typeof(v)=="Instance"and v:IsA("Model")and score(v)then return v end addNames(t,v)end
+addNames(t,a._id)addNames(t,a.DisplayName)
+end
+addNames(t,cat)
+for _,n in ipairs(t)do local best,bs for _,m in ipairs(idx[n]or{})do local s=score(m)if s and(not bs or s>bs)then best,bs=m,s end end if best then return best end end
+end
+local function toAnim(v)
+if typeof(v)=="Instance"and v:IsA("Animation")then return v end
+if type(v)=="string"or type(v)=="number"then local s=tostring(v)if not s:find("rbx",1,true)and not s:find("http",1,true)then s="rbxassetid://"..s end local an=Instance.new("Animation")an.AnimationId=s return an end
+end
+local function candidatas(c,a,names)
+local idle,walk,resto,seen={},{},{},{}
+local function add(an,nome)
+if not an or seen[an]then return end seen[an]=true
+local n=(nome or an.Name or""):lower()
+if n:find("idle",1,true)then idle[#idle+1]=an elseif n:find("walk",1,true)or n:find("run",1,true)then walk[#walk+1]=an else resto[#resto+1]=an end
+end
+for _,d in ipairs(c:GetDescendants())do if d:IsA("Animation")then add(d,d.Name)end end
+local A=type(a)=="table"and a.Animations
+if type(A)=="table"then for k,v in pairs(A)do add(toAnim(v),tostring(k))end
+elseif typeof(A)=="Instance"then for _,ch in ipairs(A:GetChildren())do add(toAnim(ch),ch.Name)end end
+for _,nm in ipairs(names or{})do for _,an in ipairs(aidx[nm]or{})do add(an,an.Name)end end
+local out={}
+for _,l in ipairs({idle,walk,resto})do for _,x in ipairs(l)do out[#out+1]=x end end
+return out
+end
+local firstScan,totalLidos,totalSlot=true,0,0
+local ZONAS_INVALIDAS={Vector3.new(1279.07,76.17,14620.53),Vector3.new(2235.91,76.17,14621.38),Vector3.new(3177.92,76.17,14621.40),Vector3.new(4140.33,76.17,14620.32)}
+local ZONA_RAIO=50
+local function zonaInvalida(p)
+ if typeof(p)~="Vector3" then return false end
+ for _,z in ipairs(ZONAS_INVALIDAS)do
+  if (p-z).Magnitude<=ZONA_RAIO then return true end
+  if (Vector3.new(p.X,0,p.Z)-Vector3.new(z.X,0,z.Z)).Magnitude<=ZONA_RAIO then return true end
+ end
+ return false
+end
+X.zonaInvalida=zonaInvalida
+local function atualizarRastreio()
+local E=ESt()if not E then return end
+local ok,snap=pcall(function()return E.ReadFieldEggs()end)
+if not ok or not snap or not snap.Records then return end
+local AS=require(RS.Data.Assets)
+local agora,vistos=os.clock(),{}
+totalLidos,totalSlot=0,0
+for _,e in ipairs(snap.Records)do
+totalLidos+=1
+if (e.State=="Slot" or e.State=="Dropped") and e.BoundsCFrame and not zonaInvalida(e.BoundsCFrame.Position) and e.AssetCategory and e.AssetCategory~=""and e.Uid then
+totalSlot+=1
+local uid=tostring(e.Uid)vistos[uid]=true
+local pos=e.BoundsCFrame.Position
+local t=tracked[uid]
+if not t then t={ref=pos,lastMove=firstScan and-math.huge or agora}tracked[uid]=t
+elseif(pos-t.ref).Magnitude>MOVE_TOL then t.ref=pos t.lastMove=agora end
+local nome=e.AssetCategory
+local a=(AS.Directory and AS.Directory[nome])or AS[nome]
+local base=type(a)=="table"and tonumber(a.EarningRate)or 0
+local scale=tonumber(e.AssetScale)or 1
+t.d={uid=uid,nome=nome,asset=a,exibe=tostring((type(a)=="table"and a.DisplayName)or nome),icon=(type(a)=="table"and type(a.Icon)=="string")and a.Icon or"",rar=getRaridade(nome),final=base*(scale^EXPOENTE)*multMut(e),pos=pos}
+if not X.seen[uid] then
+ X.seen[uid]=true
+ if not firstScan and FLAGS.divine and tostring(t.d.rar):lower()=="divine" then X.alert() end
+end
+end
+end
+for uid in pairs(tracked)do if not vistos[uid]then tracked[uid]=nil end end
+if totalSlot>0 then firstScan=false end
+end
+local function listaVisivel()local agora,l=os.clock(),{}for _,t in pairs(tracked)do if t.d and agora-t.lastMove>=STILL_TIME then l[#l+1]=t.d end end return l end
+local manualGo=nil
+local goCancel=0
+local goRunning=nil
+local farmEpoch=0
+local minGenValue=0
+local function parseGenValue(raw)
+ local t=tostring(raw or ""):upper():gsub("%s+", ""):gsub(",", ".")
+ if t=="" then return 0,"" end
+ local number,suffix=t:match("^(%d*%.?%d+)([KMBT]?)$")
+ if not number then return nil,nil end
+ local multipliers={K=1e3,M=1e6,B=1e9,T=1e12}
+ local n=tonumber(number)
+ if not n then return nil,nil end
+ return n*(multipliers[suffix] or 1),number..suffix
+end
+local savedMin=parseGenValue(SETTINGS.minGen)
+if savedMin then minGenValue=savedMin end
+local function ehDivine(p)return tostring(p.rar):lower()=="divine" end
+local function ordenaOvos(a,b)
+ local da,db=ehDivine(a),ehDivine(b)
+ if da~=db then return da end
+ if a.final~=b.final then return a.final>b.final end
+ return a.uid<b.uid
+end
+local function passa(d)
+ if X.zonaInvalida and X.zonaInvalida(d.pos) then return false end
+ local any=hasF()
+ return (not any or sel[d.rar:lower()]==true) and d.final>=minGenValue
+end
+local goReadyAt=0
+local goButtons={}
+local function pintarGo(btn,on)
+ if btn and btn.Parent then
+  btn.Text=on and "Stop" or "Go"
+  btn.BackgroundColor3=on and NEON or Color3.fromRGB(40,165,75)
+ end
+end
+local function parar()
+ if manualGo then
+  pintarGo(manualGo.btn,false)
+ end
+ manualGo=nil
+ goCancel+=1
+ X.spamFlag=false
+ if goRunning then
+  pintarGo(goRunning.btn,false)
+  goRunning=nil
+ end
+ local c=LP.Character
+ local hum=c and c:FindFirstChildOfClass("Humanoid")
+ local root=HRP()
+ if hum and root then hum:MoveTo(root.Position) end
+ forceRender=true
+end
+local function andarAteOvo(alvo,btnGo,uid)
+ if X.night or X.wall then return end
+ if (manualGo and manualGo.uid==uid) or (goRunning and goRunning.uid==uid and not manualGo) then
+  parar()
+  if RET_STOP then RET_STOP() end
+  return
+ end
+ local tinhaGo=manualGo~=nil or goRunning~=nil
+ parar()
+ if RET_STOP then RET_STOP() end
+ goReadyAt=os.clock()+(tinhaGo and 0.4 or 0)
+ manualGo={pos=alvo,btn=btnGo,uid=uid}
+ pintarGo(btnGo,true)
+ forceRender=true
+end
+local function eggAlive(uid)
+ if uid==nil then return true end
+ local t=tracked[uid]
+ return t~=nil and t.d~=nil and passa(t.d)
+end
+X.filterChanged=function()
+ if manualGo and not eggAlive(manualGo.uid) then parar() end
+ if goRunning and not X.isCarrying() and tracked[goRunning.uid]~=nil and not eggAlive(goRunning.uid) then
+  parar()
+  if RET_STOP then RET_STOP() end
+ end
+ if ACTIVE_TASK=="FARM" and X.target.uid and not X.isCarrying() and tracked[X.target.uid]~=nil and not eggAlive(X.target.uid) then
+  farmEpoch+=1
+ end
+ forceRender=true
+end
+
+local fail={}
+local function topLista()
+local out={}
+for _,p in ipairs(listaVisivel())do
+if passa(p) and not(fail[p.uid]and os.clock()<fail[p.uid])then out[#out+1]=p end
+end
+table.sort(out,ordenaOvos)
+local top={}for i=1,math.min(#out,10)do top[i]=out[i]end
+return top
+end
+
+local rotaTP
+do
+ local K={TP1=Vector3.new(5846,17010,15699),CHECK=true,CICLO=1.5,TMAX=30,ESPERA=0.05,TRIES=40,SAFE_DIST=300,DROP_MAX=4,EGG_WAIT=0.3,camLocked=false}
+ function K.camLock(pos)
+  if K.noCam then return end
+  K.camLocked=true
+  pcall(function()
+   local cam=workspace.CurrentCamera
+   if not cam then return end
+   cam.CameraType=Enum.CameraType.Scriptable
+   cam.CFrame=CFrame.lookAt(pos+Vector3.new(0,10,12),pos)
+  end)
+ end
+ function K.camFree()
+  if not K.camLocked then return end
+  K.camLocked=false
+  pcall(function()
+   local cam=workspace.CurrentCamera
+   if not cam then return end
+   cam.CameraType=Enum.CameraType.Custom
+   local c=LP.Character
+   local h=c and c:FindFirstChildOfClass("Humanoid")
+   if h then cam.CameraSubject=h end
+  end)
+ end
+ function K.fireFar(pr)
+  if pr and pr.Parent then
+   pcall(function()pr.HoldDuration=0 pr.RequiresLineOfSight=false pr.MaxActivationDistance=100000 end)
+   if fireproximityprompt then pcall(fireproximityprompt,pr) end
+  end
+ end
+ function K.eggPosNow(uid,fallback)
+  local t=tracked[uid]
+  local pos=(t and t.d and t.d.pos) or fallback
+  local pr=pickPrompt(pos,uid)
+  local pp=pr and X.ppos(pr)
+  return pp or pos
+ end
+ function K.doff()
+  local feito=false
+  task.spawn(function()pcall(doff,true) feito=true end)
+  local t0=os.clock()
+  while not feito and os.clock()-t0<1.5 do task.wait(.03) end
+  task.wait(.15)
+ end
+ function K.irSafe()
+  local safe=GETSAFE()
+  local h=HRP()
+  if safe and h and (h.Position-safe).Magnitude<=K.SAFE_DIST then
+   tpPos(safe+Vector3.new(0,3,0))
+   task.wait(.15)
+  end
+ end
+ function K.vivo()
+  local c=LP.Character
+  local hm=c and c:FindFirstChildOfClass("Humanoid")
+  return c~=nil and hm~=nil and hm.Health>0 and HRP()~=nil
+ end
+ function K.esperarRespawn(cancel,tmax)
+  local t0,ok0=os.clock(),nil
+  while alive() and os.clock()-t0<(tmax or 30) do
+   if cancel() then return false end
+   if K.vivo() then
+    ok0=ok0 or os.clock()
+    if os.clock()-ok0>=.6 then return true end
+   else
+    ok0=nil
+   end
+   task.wait(.1)
+  end
+  return false
+ end
+ function K.aposReset(cancel)
+  if not K.esperarRespawn(cancel) then return false end
+  if X.isCarrying() then X.drop() task.wait(.3) end
+  K.doff()
+  K.irSafe()
+  return true
+ end
+ function K.pingWait()
+  local ms=60
+  pcall(function()ms=game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()end)
+  return math.clamp((tonumber(ms) or 60)/1000*1.2+0.08,0.1,0.6)
+ end
+ K.SYNC_MAX=3
+ K.REP_WIN=0.6
+ K.CENTER_WAIT=0.3
+ K.SYNC_WAIT=1.6
+ K.PICK_WIN=0.8
+ function K.forestBounds()
+  local g=workspace.World.Areas.GuardAreas
+  local best,bd
+  for _,c in ipairs(g:GetChildren()) do
+   if X.nk(c.Name)=="forest" then
+    local b=c:FindFirstChild("Bounds")
+    if b then
+     local p=b:IsA("BasePart") and b.Position or (b:IsA("Model") and b:GetPivot().Position)
+     if p then
+      local d=(p-X.FOREST_FIXO).Magnitude
+      if not bd or d<bd then best,bd=b,d end
+     end
+    end
+   end
+  end
+  return best or g.Forest.Bounds
+ end
+ function K.raio()
+  local ok,r=pcall(function()
+   local b=K.forestBounds()
+   if b:IsA("BasePart") then return math.max(b.Size.X,b.Size.Z)/2+25 end
+   if b:IsA("Model") then local _,sz=b:GetBoundingBox() return math.max(sz.X,sz.Z)/2+25 end
+  end)
+  r=ok and tonumber(r) or 150
+  return math.clamp(r,60,400)
+ end
+ function K.inForest(p,forest)
+  local ok,r=pcall(function()
+   local b=K.forestBounds()
+   if b:IsA("BasePart") then
+    local lp=b.CFrame:PointToObjectSpace(p)
+    local h=b.Size*.5
+    return math.abs(lp.X)<=h.X+10 and math.abs(lp.Z)<=h.Z+10
+   end
+  end)
+  if ok and r~=nil then return r end
+  return (Vector3.new(p.X,0,p.Z)-Vector3.new(forest.X,0,forest.Z)).Magnitude<=K.raio()
+ end
+ -- checagem estrita: ponto bem dentro da Forest (margem de 12 studs pra dentro)
+ function K.dentroFundo(p,forest)
+  local ok,r=pcall(function()
+   local b=K.forestBounds()
+   if b:IsA("BasePart") then
+    local lp=b.CFrame:PointToObjectSpace(p)
+    local h=b.Size*.5
+    return math.abs(lp.X)<=math.max(h.X-12,4) and math.abs(lp.Z)<=math.max(h.Z-12,4)
+   end
+  end)
+  if ok and r~=nil then return r end
+  return (Vector3.new(p.X,0,p.Z)-Vector3.new(forest.X,0,forest.Z)).Magnitude<=K.raio()*.5
+ end
+ -- centraliza no meio da Forest e espera estabilizar antes do drop
+ function K.centrar(forest,cancel)
+  local t0=os.clock()
+  local estavel=0
+  while alive() and os.clock()-t0<3 do
+   if cancel() or not X.isCarrying() then return false end
+   local h=HRP()
+   if not h then return false end
+   local a=X.lerArea()
+   local naArea=a~=nil and X.nk(a)=="forest"
+   local dentro=K.dentroFundo(h.Position,forest)
+   if not (naArea and dentro) then
+    tpPos(forest+Vector3.new(0,3,0))
+    estavel=0
+   else
+    h.AssemblyLinearVelocity=Vector3.zero
+    h.AssemblyAngularVelocity=Vector3.zero
+    estavel+=1
+    if estavel>=3 then return true end
+   end
+   task.wait(.04)
+  end
+  return false
+ end
+ function K.inArea(p,nome)
+  local ok,r=pcall(function()
+   local g=workspace.World.Areas.GuardAreas
+   for _,c in ipairs(g:GetChildren()) do
+    if X.nk(c.Name)==X.nk(nome) then
+     local b=c:FindFirstChild("Bounds")
+     if b and b:IsA("BasePart") then
+      local lp=b.CFrame:PointToObjectSpace(p)
+      local h=b.Size*.5
+      if math.abs(lp.X)<=h.X+10 and math.abs(lp.Z)<=h.Z+10 then return true end
+     end
+    end
+   end
+   return false
+  end)
+  return ok and r==true
+ end
+ function K.areaOutra(p)
+  local lista={"Jungle","Desert","Lake"}
+  for _,n in ipairs(lista) do
+   if K.inArea(p,n) then return n end
+  end
+  local forest=X.getAreaPos("Forest")
+  local df=forest and (Vector3.new(p.X,0,p.Z)-Vector3.new(forest.X,0,forest.Z)).Magnitude or math.huge
+  local best,bd
+  for _,n in ipairs(lista) do
+   local c=X.getAreaPos(n)
+   if c then
+    local d=(Vector3.new(p.X,0,p.Z)-Vector3.new(c.X,0,c.Z)).Magnitude
+    if not bd or d<bd then best,bd=n,d end
+   end
+  end
+  if best and bd<=600 and bd<df then return best end
+  return nil
+ end
+ function K.eggWhere(uid)
+  local c=LP.Character
+  if c and c:FindFirstChild(uid,true) then
+   local h=HRP()
+   if h then return h.Position,"personagem" end
+  end
+  local m=workspace:FindFirstChild(uid)
+  if not m then
+   local f=workspace:FindFirstChild("AreaEggSlotsClient")
+   m=f and f:FindFirstChild(uid)
+  end
+  if not m then m=workspace:FindFirstChild(uid,true) end
+  if m then
+   local ok,p=pcall(function()
+    if m:IsA("Model") then return m:GetPivot().Position end
+    if m:IsA("BasePart") then return m.Position end
+   end)
+   if ok and typeof(p)=="Vector3" then return p,"modelo" end
+  end
+  local h=HRP()
+  local pr=pickPrompt(h and h.Position or Vector3.zero,uid)
+  local pp=pr and X.ppos(pr)
+  if pp then return pp,"prompt" end
+  local E=ESt()
+  if E then
+   local ok,snap=pcall(function()return E.ReadFieldEggs()end)
+   if ok and snap and snap.Records then
+    for _,e in ipairs(snap.Records)do
+     if tostring(e.Uid)==uid and e.BoundsCFrame and (e.State=="Slot" or e.State=="Dropped") then
+      return e.BoundsCFrame.Position,"registro"
+     end
+    end
+   end
+  end
+ end
+ function K.naForest(uid,forest)
+  local p,src=K.eggWhere(uid)
+  if not p then return nil end
+  local inside=K.dentroFundo(p,forest)
+  print(string.format("[WxV] UID %s | %s | %d studs da Forest | %s",uid,src,math.floor((p-forest).Magnitude),inside and "NA FOREST" or "FORA DA FOREST"))
+  return inside,p
+ end
+ function K.posRetry(uid,fallback)
+  local p=K.eggWhere(uid)
+  if p then return p end
+  return K.eggPosNow(uid,fallback)
+ end
+ function K.eggCenter(uid,fallback)
+  local t=tracked[uid]
+  local p=t and t.d and t.d.pos
+  if not p then p=K.eggWhere(uid) end
+  return p or fallback
+ end
+ function K.pegarTP(uid,fallback,cancel,retry)
+  local fim=os.clock()+K.TMAX
+  local ch=LP.Character
+  local function resetou()return LP.Character~=ch or not K.vivo()end
+  local function esp(seg,tentar,pos)
+   local t1,lf=os.clock()+seg,0
+   repeat
+    if cancel() then return "cancel" end
+    if resetou() then return "reset" end
+    if tentar and os.clock()-lf>=.05 then
+     lf=os.clock()
+     K.fireFar(pickPrompt(pos,uid))
+    end
+    task.wait(.05)
+   until os.clock()>=t1 or not alive()
+   return "ok"
+  end
+  local ciclo=0
+  while alive() and os.clock()<fim do
+   if cancel() then return false end
+   if resetou() then
+    if not K.aposReset(cancel) then return false end
+    ch=LP.Character
+    ciclo=0
+   end
+   ciclo=ciclo+1
+   local pos
+   if ciclo==1 and not retry then pos=K.eggPosNow(uid,fallback) else pos=K.posRetry(uid,fallback) end
+   K.camLock(pos)
+   local r="reset"
+   -- 1) TP no ovo e espera sincronizar (ping + folga), ja tentando pegar
+   if tpPos(pos+Vector3.new(0,3,0)) then r=esp(K.EGG_WAIT,true,pos) end
+   if r=="cancel" then return false end
+   if X.isCarrying() then return true end
+   if r=="ok" then
+    -- 2) TP 5846 -> servidor te devolve pro ovo -> TP em cima do PROMPT (meio do ovo) -> pega
+    local centro=K.eggCenter(uid,fallback)
+    local function achar()
+     local pr=pickPrompt(centro,uid)
+     if not pr then
+      local hh=HRP()
+      pr=hh and X.promptPerto(hh.Position,uid,250)
+     end
+     return pr
+    end
+    for rep=1,K.SYNC_MAX do
+     if cancel() then return false end
+     K.lastSync=rep
+     if not K.noSync then tpPos(K.TP1+Vector3.new(0,3,0)) end
+     -- espera o servidor te mandar de volta pro ovo
+     local t0,lf=os.clock(),0
+     while not K.noSync and alive() and os.clock()<fim and os.clock()-t0<0.8 do
+      if cancel() then return false end
+      if X.isCarrying() then return true end
+      if resetou() then r="reset" break end
+      if os.clock()-lf>=.05 then lf=os.clock() K.fireFar(achar()) end
+      local h=HRP()
+      if h and os.clock()-t0>=.08 and (h.Position-centro).Magnitude<150 then break end
+      task.wait(.02)
+     end
+     if r=="reset" then break end
+     -- TP no prompt do ovo
+     local pr=achar()
+     local pp=pr and X.ppos(pr) or centro
+     tpPos(pp+Vector3.new(0,3,0))
+     local t1,lastFire=os.clock(),0
+     while alive() and os.clock()<fim and os.clock()-t1<K.REP_WIN do
+      if cancel() then return false end
+      if X.isCarrying() then return true end
+      if resetou() then r="reset" break end
+      if os.clock()-lastFire>=.03 then
+       lastFire=os.clock()
+       K.fireFar(achar())
+      end
+      task.wait(.02)
+     end
+     if r=="reset" then break end
+    end
+   end
+  end
+  if X.isCarrying() then return true end
+  local pr=pickPrompt(K.eggPosNow(uid,fallback),uid)
+  if pr then K.fireFar(pr) task.wait(.2) end
+  return X.isCarrying()
+ end
+ do
+  local pegarTP0=K.pegarTP
+  function K.pegarTP(uid,fb,cancel,retry)
+   local t0=os.clock()
+   K.lastSync=0
+   local ok=pegarTP0(uid,fb,cancel,retry)
+   print(string.format("[WxV] PEGAR %s | %s em %.2fs | tentativa 5846 #%d",tostring(uid),ok and "OK" or "FALHOU",os.clock()-t0,K.lastSync or 0))
+   return ok
+  end
+ end
+ local function core(p,cancel)
+  local uid,fb=p.uid,p.pos
+  local forest=X.getAreaPos("Forest")
+  if not forest then return false end
+  K.doff()
+  K.irSafe()
+  local tries,lost,dropFalhas=0,false,0
+  repeat
+   tries=tries+1
+   lost=false
+   if not K.vivo() and not K.aposReset(cancel) then return false end
+   if not K.pegarTP(uid,fb,cancel,tries>1) then return false end
+   K.camFree()
+   local perdeu=function()return cancel() or not X.isCarrying() end
+   tweenTo(forest+Vector3.new(0,3,0),3000,perdeu)
+   if cancel() then return false end
+   -- garante que o personagem esta no centro da Forest, parado, antes de qualquer check/drop
+   local centrado=K.centrar(forest,cancel)
+   if cancel() then return false end
+   task.wait(K.ESPERA)
+   if cancel() then return false end
+   if not X.isCarrying() then
+    lost=true
+    print("[WxV] carry perdido na volta, refazendo")
+   elseif K.CHECK then
+    local na,pe
+    local t1=os.clock()
+    repeat
+     na,pe=K.naForest(uid,forest)
+     if na~=nil then break end
+     task.wait(.1)
+    until os.clock()-t1>1 or cancel()
+    if cancel() then return false end
+    if na==false then
+     lost=true
+     print(string.format("[WxV] UID %s fora da Forest (%d studs), refazendo: TP ovo > TP1 > Forest",uid,pe and math.floor((pe-forest).Magnitude) or -1))
+     X.drop()
+     local tw=os.clock()
+     while X.isCarrying() and os.clock()-tw<1.5 and not cancel() do task.wait(.05) end
+    end
+   end
+   if not lost then
+    local ta=os.clock()
+    while os.clock()-ta<.5 and not cancel() do
+     local a=X.lerArea()
+     if not a or X.nk(a)=="forest" then break end
+     task.wait(.05)
+    end
+    if cancel() then return false end
+    -- ultima conferencia: parado no meio da Forest imediatamente antes do drop
+    if X.isCarrying() then
+     if not K.centrar(forest,cancel) then
+      if cancel() then return false end
+      if not X.isCarrying() then
+       lost=true
+      else
+       tpPos(forest+Vector3.new(0,3,0))
+       task.wait(.15)
+      end
+     end
+    end
+   end
+   if not lost then
+    local hh=HRP()
+    if hh then hh.AssemblyLinearVelocity=Vector3.zero hh.AssemblyAngularVelocity=Vector3.zero end
+    task.wait(K.pingWait())
+    if cancel() then return false end
+    if not X.isCarrying() then lost=true end
+   end
+   if not lost then
+    X.drop()
+    local tw=os.clock()
+    while X.isCarrying() and os.clock()-tw<1.5 and not cancel() do task.wait(.05) end
+    if cancel() then return false end
+    -- dropou na Forest: TP safe na hora e confere a posicao do ovo enquanto espera la
+    local tS=os.clock()
+    local safe=GETSAFE()
+    if safe then tpPos(safe+Vector3.new(0,3,0)) end
+    task.wait(.05)
+    local p2,prev,estavel=nil,nil,0
+    local t2=os.clock()
+    repeat
+     p2=K.eggWhere(uid)
+     if p2 then
+      if prev and (p2-prev).Magnitude<1 then estavel+=1 else estavel=0 end
+      prev=p2
+      if estavel>=1 then break end
+     end
+     task.wait(.03)
+    until os.clock()-t2>1 or cancel()
+    if cancel() then return false end
+    local resto=0.3-(os.clock()-tS)
+    if resto>0 then task.wait(resto) end
+    if p2 and not K.dentroFundo(p2,forest) then
+     dropFalhas=dropFalhas+1
+     lost=true
+     print(string.format("[WxV] UID %s caiu fora da Forest apos o drop (%d studs), refazendo: TP ovo > TP1 > Forest",uid,math.floor((p2-forest).Magnitude)))
+    end
+    if not lost then
+     -- tp ovo de novo, pega, tp safe
+     task.wait(0.05)
+     if cancel() then return false end
+     K.noCam=true
+     K.noSync=true
+     local ew=K.EGG_WAIT
+     K.EGG_WAIT=0.2
+     local okp,got=pcall(K.pegarTP,uid,fb,cancel,true)
+     K.noCam=false
+     K.noSync=false
+     K.EGG_WAIT=ew
+     if not okp or not got then return false end
+     if cancel() then return false end
+     task.wait(0.05)
+     local sf=GETSAFE()
+     if sf then tpPos(sf+Vector3.new(0,3,0)) end
+    end
+   end
+  until not lost or tries>=K.TRIES
+  if lost then return false end
+  return true
+ end
+ rotaTP=function(p,cancel)
+  local ok,res=pcall(core,p,cancel)
+  K.camFree()
+  return ok and res
+ end
+end
+
+local function pegarCore(p)
+ local token=farmEpoch
+ local function cancelado()return not FLAGS.farm or token~=farmEpoch end
+ if cancelado() then return false end
+ return rotaTP(p,cancelado)
+end
+local function pegar(p)
+ local ok,res=pcall(pegarCore,p)
+ X.spamFlag=false
+ return ok and res
+end
+local function executarGo()
+ local pedido=manualGo
+ if not pedido then return end
+ manualGo=nil
+ goRunning=pedido
+ local token=goCancel
+ pintarGo(pedido.btn,true)
+ local cancelaGo=function()return token~=goCancel end
+ pcall(function()
+  rotaTP(pedido,cancelaGo)
+ end)
+ X.spamFlag=false
+ if goRunning==pedido then goRunning=nil end
+ pintarGo(pedido.btn,false)
+ forceRender=true
+end
+PRE=function()
+ local t=ACTIVE_TASK
+ if t=="PLACE" and not FLAGS.place then return true end
+ if t=="HATCH" and not FLAGS.hatch then return true end
+ if t=="TREADMILL" and not FLAGS.tread then return true end
+ if t~="PLACE" and t~="HATCH" and t~="TREADMILL" then return false end
+ if manualGo~=nil and not X.night and not X.wall then return true end
+ if FLAGS.farm and not X.night and not X.wall and topLista()[1]~=nil then return true end
+ if FLAGS.carryRet and X.carryRunning() then return true end
+ return false
+end
+local function executarUma(titulo,fn)
+ TASKING=true
+ ACTIVE_TASK=titulo
+ local ok,res=pcall(fn)
+ X.target.pos=nil
+ X.target.uid=nil
+ X.spamFlag=false
+ ACTIVE_TASK="IDLE"
+ TASKING=false
+ return ok and res
+end
+local function tarefaHatch()
+ hatchAreaReady=false
+ local root=HRP()
+ if not root then return false end
+ local closestPos,cdist
+ for _,e in ipairs(readyEggs()) do
+  local p=eggPos(e.u)
+  if p and not hatchBusy[e.u] and os.clock()>=(retryAt[e.u] or 0) then
+   local d=(root.Position-p).Magnitude
+   if not cdist or d<cdist then closestPos,cdist=p,d end
+  end
+ end
+ if not closestPos then return false end
+ if not aproximar(closestPos) then return false end
+ if PRE() then return false end
+ if not tpPos(closestPos+Vector3.new(0,HC.H,0)) then return false end
+ task.wait(.2)
+ if PRE() then return false end
+ hatchAreaReady=true
+ local feitos=0
+ local visitados={}
+ while alive() and FLAGS.hatch and not PRE() do
+  hatchNearby()
+  root=HRP()
+  if not root then break end
+  local proximo,menor=nil,math.huge
+  for _,e in ipairs(readyEggs()) do
+   local pos=eggPos(e.u)
+   if pos and not visitados[e.u] and not hatchBusy[e.u]
+    and os.clock()>=(retryAt[e.u] or 0) then
+    local d=(root.Position-pos).Magnitude
+    if d>HC.Dist or hatchWorkers>=HATCH_PARALLEL_LIMIT then
+     if d<menor then proximo=e menor=d end
+    end
+   end
+  end
+  if not proximo then
+   if hatchWorkers>0 then task.wait(.1) else break end
+  else
+   visitados[proximo.u]=true
+   local success=hatchOne(proximo)
+   retryAt[proximo.u]=success and nil or (os.clock()+HC.Retry)
+   if success then feitos+=1 end
+  end
+ end
+ hatchAreaReady=false
+ return feitos>0
+end
+task.spawn(function()
+ while alive() do
+  local ok=pcall(function()
+   if manualGo and not eggAlive(manualGo.uid) then parar() end
+   if FLAGS.tread and onTread and ACTIVE_TASK=="IDLE" and os.clock()-treadMountedAt>TR.grace then
+    local agora=os.clock()
+    local dist=treadmillDistance()
+    local longe=dist and dist>TR.near
+    local parado=agora-lastSpeed>TR.stall
+    if longe then
+     treadAwaySince=treadAwaySince or agora
+     if agora-treadAwaySince>=TR.confirm then
+      onTread=false
+      treadAwaySince=nil
+      treadRetryAt=agora
+     end
+    elseif parado then
+     TR.fails+=1
+     if TR.fails>=3 then
+      onTread=false
+      treadRetryAt=agora
+      TR.fails=0
+     else
+      rewear()
+     end
+    else
+     treadAwaySince=nil
+    end
+   end
+   if manualGo and not X.night and not X.wall then
+    if os.clock()<goReadyAt then task.wait(math.min(0.05,goReadyAt-os.clock())) else
+     executarUma("GO",executarGo)
+     if FLAGS.place and temPlace() then
+      if onTread then doff() end
+      executarUma("PLACE",function()return placeAll()end)
+     end
+    end
+   elseif FLAGS.farm and not X.night and not X.wall and topLista()[1] then
+    executarUma("FARM",function()
+     local p=topLista()[1]
+     if not p or not FLAGS.farm then return end
+     local pegou=pegar(p)
+     if not pegou and FLAGS.farm and not X.night and not X.wall then fail[p.uid]=os.clock()+30 end
+     if pegou and alive() and FLAGS.place and temPlace() then
+      if onTread then doff() end
+      placeAll()
+     end
+    end)
+   elseif FLAGS.carryRet and X.carryRunning() then
+    task.wait(.1)
+   elseif FLAGS.hatch and hatchDue() then
+    if onTread then doff() end
+    executarUma("HATCH",tarefaHatch)
+   elseif FLAGS.place and temPlace() then
+    if onTread then doff() end
+    executarUma("PLACE",function()
+     return placeAll()
+    end)
+   elseif FLAGS.tread then
+    if not onTread and os.clock()>=treadRetryAt then
+     local sucesso=executarUma("TREADMILL",function()
+      return irEsteiraAuto()
+     end)
+     treadRetryAt=os.clock()+(sucesso and 0.5 or 2)
+    end
+    task.wait(.2)
+   else
+    task.wait(.3)
+   end
+  end)
+  if not ok then
+   TASKING=false ACTIVE_TASK="IDLE"
+   task.wait(1)
+  else
+   task.wait(.1)
+  end
+ end
+end)
+
+do
+ local function fechada()
+  local w=workspace:FindFirstChild("World")
+  local a=w and w:FindFirstChild("Areas")
+  local c=a and a:FindFirstChild("WallStartCollision")
+  return c~=nil and c:IsA("BasePart") and c.CanCollide
+ end
+ task.spawn(function()
+  local was,solto,fechouEm=false,false,0
+  while alive() do
+   local ok=pcall(function()
+    local f=fechada()
+    if f and not was then
+     was=true
+     X.wall=true
+     farmEpoch+=1
+     if RET_STOP then pcall(RET_STOP) end
+     pcall(parar)
+     local t0=os.clock()
+     while (ACTIVE_TASK=="GO" or ACTIVE_TASK=="FARM") and os.clock()-t0<4 do task.wait(.05) end
+     if onTread then pcall(doff,true) end
+     local safe=GETSAFE()
+     if safe then pcall(function()tpPos(safe+Vector3.new(0,3,0))end) end
+     solto=false
+     fechouEm=os.clock()
+     print("[WxV] parede fechou: farm/go parados, TP safe")
+    elseif f and was and not solto and os.clock()-fechouEm>=14.1 then
+     solto=true
+     farmEpoch+=1
+     X.wall=false
+     print("[WxV] parede nao abriu em 14.4s: farm/go liberados")
+    elseif not f and was and solto then
+     was=false
+    elseif not f and was then
+     was=false
+     task.wait(.5)
+     if fechada() then
+      was=true
+     else
+      table.clear(fail)
+      farmEpoch+=1
+      X.wall=false
+      print("[WxV] parede abriu: farm retoma com a lista atual")
+     end
+    end
+   end)
+   task.wait(.1)
+  end
+ end)
+end
+
+task.defer(function()
+task.wait(.5)
+local FNT=Enum.Font.BuilderSansExtraBold
+local function cr(p,r)N("UICorner",p,{CornerRadius=UDim.new(0,r)})end
+local W,BG,CARD,LINE,RED,GREEN=Color3.new(1,1,1),Color3.fromRGB(12,12,17),Color3.fromRGB(23,24,33),Color3.fromRGB(38,39,53),NEON,Color3.fromRGB(90,235,140)
+local DIM=Color3.fromRGB(128,131,150)
+local SG=N("ScreenGui",nil,{Name="WxV_Top10",ResetOnSpawn=false,IgnoreGuiInset=true,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+if not pcall(function()SG.Parent=CG end)or not SG.Parent then SG.Parent=LP:WaitForChild("PlayerGui")end
+local somAbrir=N("Sound",SG,{SoundId=SOM_ABRIR,Volume=VOL_ABRIR})
+local function tocarSom()pcall(function()somAbrir.TimePosition=0 somAbrir:Play()end)end
+local somClick=N("Sound",SG,{SoundId=SOM_CLICK,Volume=VOL_CLICK})
+local function tocarClick()pcall(function()local s=somClick:Clone()s.Parent=SG s:Play()task.delay(3,function()s:Destroy()end)end)end
+local function makeDraggable(frame,handle)
+local dragging,ds,sp
+handle.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dragging=true ds=i.Position sp=frame.Position i.Changed:Connect(function()if i.UserInputState==Enum.UserInputState.End then dragging=false end end)end end)
+UIS.InputChanged:Connect(function(i)if dragging and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local d=i.Position-ds frame.Position=UDim2.new(sp.X.Scale,sp.X.Offset+d.X,sp.Y.Scale,sp.Y.Offset+d.Y)end end)
+end
+local function addClick(b)
+local os0=b.Size
+b.MouseButton1Down:Connect(function()tocarClick()TS:Create(b,TweenInfo.new(.1),{Size=UDim2.new(os0.X.Scale,os0.X.Offset-3,os0.Y.Scale,os0.Y.Offset-3)}):Play()end)
+b.MouseButton1Up:Connect(function()TS:Create(b,TweenInfo.new(.1),{Size=os0}):Play()end)
+b.MouseLeave:Connect(function()TS:Create(b,TweenInfo.new(.1),{Size=os0}):Play()end)
+end
+local spinGrads={}
+local function bordaGirando(stroke)
+ local g=N("UIGradient",stroke,{Rotation=0,Color=ColorSequence.new({
+  ColorSequenceKeypoint.new(0,NEON),
+  ColorSequenceKeypoint.new(.5,Color3.fromRGB(70,6,18)),
+  ColorSequenceKeypoint.new(1,NEON)})})
+ spinGrads[#spinGrads+1]=g
+end
+local spinRot=0
+RUN.RenderStepped:Connect(function(dt)
+ if not SG.Parent then return end
+ spinRot=(spinRot+dt*140)%360
+ for _,g in ipairs(spinGrads)do g.Rotation=spinRot end
+end)
+
+local MW,MH,CH=274,376,62
+local SCRIPT_START=os.clock()
+local UI_S=1
+do local cam=workspace.CurrentCamera if cam then UI_S=math.clamp(cam.ViewportSize.Y/760,.72,1) end end
+local Main=N("Frame",SG,{AnchorPoint=Vector2.new(1,0),Size=UDim2.fromOffset(MW,MH),Position=UDim2.new(1,-8,0,44),BackgroundColor3=BG,BorderSizePixel=0,Active=true,ClipsDescendants=true})
+cr(Main,14)
+bordaGirando(N("UIStroke",Main,{Color=W,Thickness=2.2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}))
+N("UIGradient",Main,{Rotation=90,Color=ColorSequence.new(Color3.fromRGB(20,20,29),Color3.fromRGB(10,10,14))})
+local glowTop=N("Frame",Main,{Size=UDim2.new(1,0,0,90),BackgroundColor3=NEON,BackgroundTransparency=.88,BorderSizePixel=0,ZIndex=0})
+N("UIGradient",glowTop,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1,1)})})
+local mainScale=N("UIScale",Main,{Scale=UI_S})
+local aberto=false
+local function animarAbrir()if aberto then return end aberto=true tocarSom()Main.Visible=true mainScale.Scale=UI_S*.7 TS:Create(mainScale,TweenInfo.new(.35,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=UI_S}):Play()end
+
+local hd=N("Frame",Main,{Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Active=true})
+local hl=N("Frame",Main,{Position=UDim2.fromOffset(12,32),Size=UDim2.new(1,-24,0,2),BackgroundColor3=NEON,BorderSizePixel=0})
+N("UIGradient",hl,{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(80,8,22)),ColorSequenceKeypoint.new(.5,NEON),ColorSequenceKeypoint.new(1,Color3.fromRGB(80,8,22))})})
+local left=N("Frame",hd,{Position=UDim2.fromOffset(12,0),Size=UDim2.new(0,128,1,0),BackgroundTransparency=1})
+N("UIListLayout",left,{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,5)})
+local dot=N("Frame",left,{Size=UDim2.fromOffset(6,6),BackgroundColor3=GREEN,BorderSizePixel=0,LayoutOrder=1})cr(dot,3)
+N("TextLabel",left,{AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.new(0,0,0,20),BackgroundTransparency=1,RichText=true,Text='<font color="#ff2048">WxV</font> HUB',Font=FNT,TextSize=14,TextColor3=W,LayoutOrder=2})
+N("TextLabel",left,{AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.new(0,0,0,12),BackgroundTransparency=1,Text="KAITUN",Font=FNT,TextSize=8,TextColor3=Color3.fromRGB(255,110,130),LayoutOrder=3})
+local fpsLbl=N("TextLabel",hd,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-80,.5,0),Size=UDim2.fromOffset(46,18),BackgroundColor3=Color3.fromRGB(25,26,36),Text="FPS: --",TextColor3=GREEN,Font=FNT,TextSize=9,TextXAlignment=Enum.TextXAlignment.Center})cr(fpsLbl,9)
+N("UIStroke",fpsLbl,{Color=LINE,Thickness=1})
+do
+ local frames,lastT=0,os.clock()
+ RUN.RenderStepped:Connect(function()
+  if not SG.Parent then return end
+  frames+=1
+  local n=os.clock()
+  if n-lastT>=.5 then
+   local f=math.floor(frames/(n-lastT)+.5)
+   frames=0 lastT=n
+   fpsLbl.Text="FPS: "..f
+   fpsLbl.TextColor3=f>=45 and GREEN or (f>=25 and Color3.fromRGB(255,205,50) or NEON)
+  end
+ end)
+end
+local fbtn=N("TextButton",hd,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-32,.5,0),Size=UDim2.fromOffset(44,18),BackgroundColor3=Color3.fromRGB(32,33,46),Text="Filter",TextColor3=W,Font=FNT,TextSize=9,AutoButtonColor=false})cr(fbtn,9)addClick(fbtn)
+N("UIStroke",fbtn,{Color=LINE,Thickness=1})
+local xb=N("TextButton",hd,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-8,.5,0),Size=UDim2.fromOffset(20,20),BackgroundColor3=NEON,Text="X",TextColor3=W,Font=FNT,TextSize=10,AutoButtonColor=false})cr(xb,10)addClick(xb)
+makeDraggable(Main,hd)
+
+local pingBar=N("Frame",SG,{AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,-80),Size=UDim2.fromOffset(300,48),BackgroundColor3=Color3.fromRGB(22,10,13),BorderSizePixel=0,ZIndex=60})
+cr(pingBar,14)
+bordaGirando(N("UIStroke",pingBar,{Color=W,Thickness=2.6,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}))
+N("UIGradient",pingBar,{Rotation=90,Color=ColorSequence.new(Color3.fromRGB(40,12,18),Color3.fromRGB(16,8,11))})
+N("TextLabel",pingBar,{Position=UDim2.fromOffset(0,5),Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,Text="⚠ HIGH PING / PING ALTO",TextColor3=W,Font=FNT,TextSize=17,ZIndex=61})
+local pingMs=N("TextLabel",pingBar,{Position=UDim2.fromOffset(0,28),Size=UDim2.new(1,0,0,16),BackgroundTransparency=1,Text="-- ms",TextColor3=Color3.fromRGB(255,120,130),Font=FNT,TextSize=12,ZIndex=61})
+do
+ local Stats=game:GetService("Stats")
+ local shown,hi=false,0
+ task.spawn(function()
+  while SG.Parent and alive() do
+   local ms=0
+   pcall(function()ms=Stats.Network.ServerStatsItem["Data Ping"]:GetValue()end)
+   if ms>=250 then hi+=1 else hi=0 end
+   if not shown and hi>=2 then
+    shown=true
+    TS:Create(pingBar,TweenInfo.new(.4,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(.5,0,0,12)}):Play()
+   elseif shown and ms<180 then
+    shown=false
+    TS:Create(pingBar,TweenInfo.new(.3,Enum.EasingStyle.Quint,Enum.EasingDirection.In),{Position=UDim2.new(.5,0,0,-80)}):Play()
+   end
+   if shown then pingMs.Text=math.floor(ms).." ms" end
+   task.wait(1)
+  end
+ end)
+end
+
+local TAB_ON,TAB_OFF=NEON,Color3.fromRGB(20,21,30)
+local tabBar=N("Frame",Main,{Position=UDim2.fromOffset(10,40),Size=UDim2.new(1,-20,0,26),BackgroundColor3=Color3.fromRGB(18,19,27),BorderSizePixel=0})
+cr(tabBar,13)N("UIStroke",tabBar,{Color=LINE,Thickness=1})
+local function mkTab(txt,i)
+ local b=N("TextButton",tabBar,{Position=UDim2.new((i-1)/3,2,0,2),Size=UDim2.new(1/3,-4,1,-4),BackgroundColor3=i==1 and TAB_ON or TAB_OFF,Text=txt,TextColor3=W,Font=FNT,TextSize=9,AutoButtonColor=false})
+ cr(b,11)
+ return b
+end
+local tabF,tabM,tabH=mkTab("FARM",1),mkTab("FUNCTIONS",2),mkTab("UPDATE",3)
+local farmPage=N("Frame",Main,{Position=UDim2.fromOffset(0,72),Size=UDim2.new(1,0,1,-72),BackgroundTransparency=1})
+local miscPage=N("Frame",Main,{Position=UDim2.fromOffset(0,72),Size=UDim2.new(1,0,1,-72),BackgroundTransparency=1,Visible=false})
+local halloweenPage=N("Frame",Main,{Position=UDim2.fromOffset(0,72),Size=UDim2.new(1,0,1,-72),BackgroundTransparency=1,Visible=false})
+local function notice(y,flag,heading,body,buyers)
+ local card=N("Frame",halloweenPage,{Position=UDim2.new(0,10,0,y),Size=UDim2.new(1,-20,0,112),BackgroundColor3=CARD,BorderSizePixel=0,ClipsDescendants=true})
+ cr(card,10) N("UIStroke",card,{Color=LINE,Thickness=1})
+ N("UIGradient",card,{Rotation=0,Color=ColorSequence.new(Color3.fromRGB(34,22,30),CARD)})
+ cr(N("Frame",card,{Position=UDim2.fromOffset(0,10),Size=UDim2.new(0,3,1,-20),BackgroundColor3=NEON,BorderSizePixel=0}),2)
+ N("TextLabel",card,{Position=UDim2.new(1,-70,0,-6),Size=UDim2.fromOffset(70,70),BackgroundTransparency=1,Text=flag,TextSize=50,TextTransparency=.78,ZIndex=1})
+ N("TextLabel",card,{Position=UDim2.fromOffset(14,7),Size=UDim2.new(1,-24,0,18),BackgroundTransparency=1,Text=heading,TextColor3=W,Font=FNT,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=2})
+ N("TextLabel",card,{Position=UDim2.fromOffset(14,27),Size=UDim2.new(1,-26,1,-52),BackgroundTransparency=1,Text=body,TextWrapped=true,TextColor3=Color3.fromRGB(200,203,218),Font=FNT,TextSize=10,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,ZIndex=2})
+ N("TextLabel",card,{Position=UDim2.new(0,14,1,-22),Size=UDim2.new(1,-24,0,16),BackgroundTransparency=1,Text=buyers,TextColor3=Color3.fromRGB(255,70,90),Font=FNT,TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=2})
+end
+notice(4,"🇺🇸","NEXT UPDATE • FREE","Don't worry! You'll receive the next script update for free. As soon as the game updates, a new script will be made and provided to you at no cost.","ONLY BUYERS!")
+notice(124,"🇧🇷","PRÓXIMA ATUALIZAÇÃO • GRÁTIS","Não se preocupe! Você receberá a próxima atualização do script gratuitamente. Assim que o jogo atualizar, um novo script será feito e você o receberá sem pagar nada.","APENAS COMPRADORES!")
+local FWHide=function()end
+local function setTab(t)
+ farmPage.Visible=t=="FARM"
+ miscPage.Visible=t=="MISC"
+ halloweenPage.Visible=t=="HALLOWEEN"
+ if t~="FARM" then FWHide()end
+ for _,item in ipairs({{tabF,"FARM"},{tabM,"MISC"},{tabH,"HALLOWEEN"}})do
+  TS:Create(item[1],TweenInfo.new(.15),{BackgroundColor3=t==item[2] and TAB_ON or TAB_OFF}):Play()
+ end
+end
+tabF.MouseButton1Down:Connect(tocarClick)tabM.MouseButton1Down:Connect(tocarClick)tabH.MouseButton1Down:Connect(tocarClick)
+
+local miscState={}
+local miscScroll=N("ScrollingFrame",miscPage,{Position=UDim2.fromOffset(8,2),Size=UDim2.new(1,-16,1,-6),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=NEON,AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new(),ElasticBehavior=Enum.ElasticBehavior.Never})
+N("UIListLayout",miscScroll,{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder})
+N("UIPadding",miscScroll,{PaddingRight=UDim.new(0,4),PaddingBottom=UDim.new(0,8)})
+local function miscCard(h,order)
+ local f=N("Frame",miscScroll,{Size=UDim2.new(1,0,0,h),BackgroundColor3=CARD,BorderSizePixel=0,LayoutOrder=order})
+ cr(f,9) N("UIStroke",f,{Color=LINE,Thickness=1})
+ N("UIGradient",f,{Rotation=0,Color=ColorSequence.new(Color3.fromRGB(28,29,40),Color3.fromRGB(21,22,30))})
+ return f
+end
+local function mLabel(parent,txt,x,y,h,sz,color,rightPad)
+ return N("TextLabel",parent,{Position=UDim2.fromOffset(x,y),Size=UDim2.new(1,-(x+(rightPad or 8)),0,h),BackgroundTransparency=1,Text=txt,TextColor3=color or W,Font=FNT,TextSize=sz or 11,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
+end
+local function mButton(parent,txt,pos,size,color)
+ local b=N("TextButton",parent,{Position=pos,Size=size,BackgroundColor3=color or Color3.fromRGB(45,45,58),Text=txt,TextColor3=W,Font=FNT,TextSize=10,AutoButtonColor=false})
+ cr(b,8) addClick(b)
+ return b
+end
+local TG_OFF=Color3.fromRGB(46,47,62)
+local function makeToggle(parent,on)
+ local sw=N("TextButton",parent,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-9,.5,0),Size=UDim2.fromOffset(34,18),BackgroundColor3=on and NEON or TG_OFF,Text="",AutoButtonColor=false})
+ cr(sw,9)
+ local glow=N("UIStroke",sw,{Color=NEON,Thickness=1.4,Transparency=on and 0.3 or 1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+ local knob=N("Frame",sw,{Size=UDim2.fromOffset(14,14),Position=on and UDim2.fromOffset(18,2) or UDim2.fromOffset(2,2),BackgroundColor3=W,BorderSizePixel=0})
+ cr(knob,7)
+ sw.MouseButton1Down:Connect(tocarClick)
+ local function set(v)
+  TS:Create(sw,TweenInfo.new(.18),{BackgroundColor3=v and NEON or TG_OFF}):Play()
+  TS:Create(glow,TweenInfo.new(.18),{Transparency=v and 0.3 or 1}):Play()
+  TS:Create(knob,TweenInfo.new(.18),{Position=v and UDim2.fromOffset(18,2) or UDim2.fromOffset(2,2)}):Play()
+ end
+ return sw,set
+end
+
+local pcard=miscCard(50,1)
+local portrait=N("Frame",pcard,{Position=UDim2.fromOffset(8,7),Size=UDim2.fromOffset(36,36),BackgroundColor3=Color3.fromRGB(26,29,42),BorderSizePixel=0,ClipsDescendants=true})
+cr(portrait,18)
+bordaGirando(N("UIStroke",portrait,{Color=W,Thickness=1.8,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}))
+local avatarImage=N("ImageLabel",portrait,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Crop,Image=""})
+cr(avatarImage,18)
+task.spawn(function()
+ local ok,url=pcall(function()
+  return PLAYERS:GetUserThumbnailAsync(LP.UserId,Enum.ThumbnailType.AvatarBust,Enum.ThumbnailSize.Size420x420)
+ end)
+ if ok and avatarImage.Parent then avatarImage.Image=url end
+end)
+mLabel(pcard,LP.DisplayName,54,5,16,12,W)
+mLabel(pcard,"@"..LP.Name,54,21,12,9,DIM)
+local timeLabel=mLabel(pcard,"Tempo: 00:00:00",54,34,12,9,Color3.fromRGB(125,225,150))
+task.spawn(function()
+ while alive() and timeLabel.Parent do
+  local secs=math.floor(os.clock()-SCRIPT_START)
+  timeLabel.Text=string.format("Tempo: %02d:%02d:%02d",math.floor(secs/3600),math.floor(secs/60)%60,secs%60)
+  task.wait(1)
+ end
+end)
+
+local srow=miscCard(34,2)
+local hop=mButton(srow,"SERVER HOP",UDim2.new(0,5,0,5),UDim2.new(.5,-8,0,24),NEON)
+local rejoin=mButton(srow,"REJOIN",UDim2.new(.5,3,0,5),UDim2.new(.5,-8,0,24),Color3.fromRGB(54,54,85))
+local tpService=game:GetService("TeleportService")
+local function teleportError(b)
+ b.Text="FALHOU"
+ task.delay(2,function()if b.Parent then b.Text=b==hop and "SERVER HOP" or "REJOIN"end end)
+end
+local AUTOLOAD_PATH="WxV_HUB_AutoLoad.lua"
+local autoEnabled=SETTINGS.autoLoad
+local lastQueued=false
+local function queueAutoload()
+ if not autoEnabled then return false end
+ if lastQueued then return true end
+ local q=queue_on_teleport or (syn and syn.queue_on_teleport)
+ if type(q)~="function" then return false end
+ local source=G.WxV_AutoLoadSource
+ if type(source)~="string" or #source<1000 then
+  local ok,cached=pcall(readfile,AUTOLOAD_PATH)
+  if ok then source=cached end
+ end
+ if type(source)~="string" or #source<1000 then return false end
+ local saved=pcall(writefile,AUTOLOAD_PATH,source)
+ if not saved then return false end
+ local bootstrap=[=[
+  if not game:IsLoaded() then game.Loaded:Wait() end
+  local players=game:GetService("Players")
+  local player=players.LocalPlayer
+  while not player do task.wait(.25) player=players.LocalPlayer end
+  local deadline=os.clock()+90
+  local stable=nil
+  while os.clock()<deadline do
+   local char=player.Character
+   local root=char and char:FindFirstChild("HumanoidRootPart")
+   local hum=char and char:FindFirstChildOfClass("Humanoid")
+   local world=workspace:FindFirstChild("World")
+   local build=world and world:FindFirstChild("Build")
+   local map=build and build:FindFirstChild("MainMap")
+   local pkg=game:GetService("ReplicatedStorage"):FindFirstChild("Packages")
+   local net=pkg and pkg:FindFirstChild("Networking")
+   if root and hum and hum.Health>0 and player:FindFirstChildOfClass("PlayerGui") and map and net then
+    stable=stable or os.clock()
+    if os.clock()-stable>=4 then break end
+   else stable=nil end
+   task.wait(.25)
+  end
+  local env=(getgenv and getgenv()) or _G
+  env.WxV_SkipAutoloadWelcome=true
+  local ok,src=pcall(readfile,"WxV_HUB_AutoLoad.lua")
+  if ok and type(src)=="string" and #src>1000 then
+   local fn=loadstring(src)
+   if fn then pcall(fn) end
+  end
+  env.WxV_SkipAutoloadWelcome=nil
+ ]=]
+ local ok=pcall(q,bootstrap)
+ if ok then lastQueued=true return true end
+ return false
+end
+task.defer(function()
+ task.wait(1)
+ if alive() then queueAutoload() end
+end)
+LP.OnTeleport:Connect(function(state)
+ if alive() and state==Enum.TeleportState.Started then queueAutoload() end
+end)
+local function saveAutoload(on)
+ autoEnabled=on
+ SETTINGS.autoLoad=on
+ saveSettings()
+ if type(delfile)=="function" then
+  pcall(function()
+   local path="autoexec/WxV_HUB_AutoLoad.lua"
+   if type(isfile)~="function" or isfile(path) then delfile(path) end
+  end)
+ end
+ if on then task.defer(queueAutoload) else lastQueued=false end
+ return true
+end
+hop.MouseButton1Click:Connect(function()
+ task.spawn(function()
+  local http=game:GetService("HttpService")
+  local ok,data=pcall(function()
+   return http:JSONDecode(game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"))
+  end)
+  if not ok or type(data)~="table" then teleportError(hop)return end
+  local candidates={}
+  for _,v in ipairs(data.data or {}) do
+   if v.id and v.id~=game.JobId and (v.playing or 0)<(v.maxPlayers or 0) then candidates[#candidates+1]=v.id end
+  end
+  if #candidates==0 then teleportError(hop)return end
+  queueAutoload()
+  local success=pcall(function()tpService:TeleportToPlaceInstance(game.PlaceId,candidates[math.random(1,#candidates)],LP)end)
+  if not success then teleportError(hop)end
+ end)
+end)
+rejoin.MouseButton1Click:Connect(function()
+ queueAutoload()
+ local ok=pcall(function()
+  if game.JobId~="" then tpService:TeleportToPlaceInstance(game.PlaceId,game.JobId,LP)
+  else tpService:Teleport(game.PlaceId,LP) end
+ end)
+ if not ok then teleportError(rejoin)end
+end)
+
+local arow=miscCard(30,3)
+mLabel(arow,"AUTO LOAD",12,0,30,10,W,50)
+local autoSw,autoSet=makeToggle(arow,autoEnabled)
+autoSw.MouseButton1Click:Connect(function()
+ saveAutoload(not autoEnabled)
+ autoSet(autoEnabled)
+end)
+
+local discord=mButton(miscScroll,"Discord",UDim2.new(),UDim2.new(1,0,0,28),Color3.fromRGB(65,105,220))
+discord.LayoutOrder=4
+discord.TextSize=12
+discord.MouseButton1Click:Connect(function()
+ if type(setclipboard)=="function" then
+  local ok=pcall(setclipboard,"https://discord.gg/s5sp4CRURF")
+  if ok then
+   discord.Text="Link Copied!"
+   discord.BackgroundColor3=NEON
+  else discord.Text="Copy Failed" end
+ else
+  discord.Text="Clipboard indisponivel"
+ end
+ task.delay(2,function()if discord.Parent then discord.Text="Discord" discord.BackgroundColor3=Color3.fromRGB(65,105,220)end end)
+end)
+
+local ccard=miscCard(36,5)
+mLabel(ccard,"Thank You / Obrigado!",12,4,15,10,W)
+mLabel(ccard,"Tik Tok: wxvmog",12,20,13,9,DIM)
+
+local function atualizarSellBtn(b,rar)
+ local on=SELL.rar[rar]==true
+ b.BackgroundColor3=on and NEON or TG_OFF
+ b.Text=(on and "✓ " or "")..rar
+end
+local MISC_LISTA={"AUTO HATCH","AUTO PLACE EGG","AUTO TREADMILL","ANTI TRAP","ANTI KNOCKBACK","INSTANT INTERACTION","ESP PLAYER","NO ANIMATION","FPS BOOST","AUTO SELL PET","DIVINE ALERT"}
+for i,nome in ipairs(MISC_LISTA)do
+ local row=miscCard(30,10+i*2)
+ if nome=="FPS BOOST" then
+  mLabel(row,nome,12,0,30,10,W,60)
+  local run=mButton(row,"RUN",UDim2.new(1,-9,.5,0),UDim2.fromOffset(42,20),NEON)
+  run.AnchorPoint=Vector2.new(1,.5)
+  local used=false
+  run.MouseButton1Click:Connect(function()
+   if used then return end
+   used=true
+   run.Text="ON"
+   task.spawn(function()pcall(MISC_FUNCS[nome],true)end)
+  end)
+ else
+  mLabel(row,nome,12,0,30,10,W,nome=="AUTO SELL PET" and 88 or 52)
+  if nome=="AUTO SELL PET" then
+   local arrow=mButton(row,"▼",UDim2.new(1,-50,.5,0),UDim2.fromOffset(26,18),Color3.fromRGB(58,58,74))
+   arrow.AnchorPoint=Vector2.new(1,.5)
+   local total=#SELL.list*26+8
+   local pop=N("ScrollingFrame",miscScroll,{Size=UDim2.new(1,0,0,math.min(total,134)),BackgroundColor3=Color3.fromRGB(18,19,27),BorderSizePixel=0,Visible=false,ScrollBarThickness=3,ScrollBarImageColor3=NEON,CanvasSize=UDim2.fromOffset(0,total),LayoutOrder=10+i*2+1})
+   cr(pop,8)
+   N("UIStroke",pop,{Color=NEON,Thickness=1.2})
+   for k,rar in ipairs(SELL.list) do
+    local b=mButton(pop,rar,UDim2.fromOffset(5,4+(k-1)*26),UDim2.new(1,-14,0,22),TG_OFF)
+    b.TextXAlignment=Enum.TextXAlignment.Left
+    N("UIPadding",b,{PaddingLeft=UDim.new(0,8)})
+    atualizarSellBtn(b,rar)
+    b.MouseButton1Click:Connect(function()
+     SELL.rar[rar]=not SELL.rar[rar]
+     SETTINGS.sellRar[rar]=SELL.rar[rar]
+     saveSettings()
+     atualizarSellBtn(b,rar)
+    end)
+   end
+   arrow.MouseButton1Click:Connect(function()
+    pop.Visible=not pop.Visible
+    arrow.Text=pop.Visible and "▲" or "▼"
+   end)
+  end
+  miscState[nome]=SETTINGS.misc[nome]==true
+  local sw,set=makeToggle(row,miscState[nome])
+  local fn=MISC_FUNCS[nome]
+  if miscState[nome] and fn then task.spawn(function()pcall(fn,true)end) end
+  sw.MouseButton1Click:Connect(function()
+   miscState[nome]=not miscState[nome]
+   SETTINGS.misc[nome]=miscState[nome]
+   saveSettings()
+   set(miscState[nome])
+   if fn then pcall(fn,miscState[nome]) end
+  end)
+ end
+end
+
+local ultimoHash=""
+local fm=N("TextButton",farmPage,{Position=UDim2.fromOffset(10,2),Size=UDim2.new(1,-20,0,28),BackgroundColor3=Color3.fromRGB(40,165,75),Text="AUTO FARM",TextColor3=W,Font=FNT,TextSize=11,AutoButtonColor=false})cr(fm,9)addClick(fm)
+fm.Text=FLAGS.farm and "STOP" or "AUTO FARM"
+fm.BackgroundColor3=FLAGS.farm and NEON or Color3.fromRGB(40,165,75)
+local LY=36
+local sc=N("ScrollingFrame",farmPage,{Position=UDim2.fromOffset(6,LY),Size=UDim2.new(1,-12,1,-LY-4),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=NEON,AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new(),ElasticBehavior=Enum.ElasticBehavior.Never})
+N("UIListLayout",sc,{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder})N("UIPadding",sc,{PaddingRight=UDim.new(0,4)})
+local empty=N("TextLabel",farmPage,{Position=UDim2.fromOffset(10,LY),Size=UDim2.new(1,-20,0,40),BackgroundTransparency=1,Text="",TextColor3=Color3.fromRGB(150,150,160),Font=FNT,TextSize=11,TextWrapped=true,Visible=false})
+local stopBar=N("TextButton",farmPage,{Position=UDim2.fromOffset(10,34),Size=UDim2.new(1,-20,0,22),BackgroundColor3=NEON,Text="STOP",TextColor3=W,Font=FNT,TextSize=11,AutoButtonColor=false,Visible=false})cr(stopBar,8)addClick(stopBar)
+stopBar.MouseButton1Click:Connect(function()
+ parar()
+ if RET_STOP then RET_STOP() end
+end)
+local function atualizarStop()
+ local v=(goRunning~=nil or manualGo~=nil)
+ if stopBar.Visible~=v then
+  stopBar.Visible=v
+  local off=v and 62 or LY
+  sc.Position=UDim2.fromOffset(6,off)
+  sc.Size=UDim2.new(1,-12,1,-off-4)
+  empty.Position=UDim2.fromOffset(10,off)
+ end
+end
+local FW=N("Frame",SG,{Size=UDim2.fromOffset(160,200),Position=UDim2.fromOffset(20,100),BackgroundColor3=BG,BorderSizePixel=0,Visible=false,Active=true,ZIndex=30})
+local function elevarFiltro()
+ for _,obj in ipairs(FW:GetDescendants()) do
+  if obj:IsA("GuiObject") then obj.ZIndex=31 end
+ end
+end
+cr(FW,12)bordaGirando(N("UIStroke",FW,{Color=W,Thickness=1.8,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}))
+FWHide=function()FW.Visible=false end
+local fhd=N("Frame",FW,{Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,Active=true})
+N("TextLabel",fhd,{Position=UDim2.fromOffset(10,0),Size=UDim2.new(1,-40,1,0),BackgroundTransparency=1,Text="Filter",TextColor3=W,Font=FNT,TextSize=13,TextXAlignment=Enum.TextXAlignment.Left})
+local fx=N("TextButton",fhd,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-5,.5,0),Size=UDim2.fromOffset(16,16),BackgroundColor3=NEON,Text="X",TextColor3=W,Font=FNT,TextSize=10,AutoButtonColor=false})cr(fx,8)addClick(fx)makeDraggable(FW,fhd)
+local chips={}
+local FILT={"Divine","Eternal","Secret","Cosmic","Mythic"}
+local ST={cosmic={a=Color3.fromRGB(18,36,130),b=Color3.fromRGB(52,96,225)},secret={a=Color3.new(0,0,0),b=Color3.fromRGB(45,45,52)},eternal={a=Color3.fromRGB(83,28,145),b=Color3.fromRGB(166,83,235)},divine={a=Color3.fromRGB(255,190,20),b=Color3.fromRGB(255,235,120)},mythic={a=Color3.fromRGB(255,95,95),b=Color3.fromRGB(255,150,150)}}
+local vps={}
+local warned3D={}
+local cache3D={}
+local CAMERA_ANGULO=math.rad(220)
+RUN.RenderStepped:Connect(function()
+ if not SG.Parent or not Main.Visible or not farmPage.Visible then return end
+ for _,r in ipairs(vps)do
+  if r.vp.Parent and r.cam then
+   if r.track and os.clock()-(r.pt or 0)>1 then
+    r.pt=os.clock()
+    pcall(function()if not r.track.IsPlaying then r.track:Play(0.1,1,1)end end)
+   end
+   r.cam.CFrame=CFrame.lookAt(r.center+Vector3.new(math.sin(CAMERA_ANGULO)*r.dist,r.h,math.cos(CAMERA_ANGULO)*r.dist),r.center)
+   if r.bob and r.model then
+    local t=os.clock()
+    pcall(function()r.model:PivotTo(r.base*CFrame.new(0,math.sin(t*4)*r.ext*.04,0)*CFrame.Angles(0,0,math.sin(t*3)*.06))end)
+   end
+  end
+ end
+end)
+local function carregar3D(r,p)
+ task.spawn(function()
+  pcall(function()
+   local m=findModel(p.nome,p.asset)
+   if not m or not r.vp.Parent then
+    if not m and not warned3D[p.nome] then warned3D[p.nome]=true print("[WxV] thumb 3D: modelo nao achado -> "..tostring(p.nome)) end
+    return
+   end
+   local c=m:Clone()
+   local temJoint=false
+   for _,d in ipairs(c:GetDescendants())do
+    if d:IsA("Motor6D") or d:IsA("Weld") or d:IsA("WeldConstraint") then temJoint=true break end
+   end
+   for _,d in ipairs(c:GetDescendants())do
+    if d:IsA("BaseScript") or d:IsA("Sound") then
+     d:Destroy()
+    elseif d:IsA("BasePart") then
+     d.Anchored=not temJoint
+     d.CanCollide=false
+    end
+   end
+   local world=N("WorldModel",r.vp,{})
+   c.Parent=world
+   local root=c.PrimaryPart or c:FindFirstChild("HumanoidRootPart",true) or c:FindFirstChildWhichIsA("BasePart",true)
+   if root then root.Anchored=true end
+   local cf,sz2=c:GetBoundingBox()
+   local ext=math.max(sz2.X,sz2.Y,sz2.Z,.5)
+   local mag=math.max(sz2.Magnitude,.5)
+   local cam=N("Camera",r.vp,{FieldOfView=40})
+   r.vp.CurrentCamera=cam
+   r.cam,r.center,r.dist,r.h=cam,cf.Position,mag*1.45,mag*.15
+   r.model,r.base,r.ext,r.nome=c,c:GetPivot(),ext,p.nome
+   r.loaded=true
+   r.icon.Visible=false
+   local an=c:FindFirstChildWhichIsA("Animator",true)
+   if not an then
+    local ctl=c:FindFirstChildWhichIsA("Humanoid",true)
+       or c:FindFirstChildWhichIsA("AnimationController",true)
+       or N("AnimationController",c,{})
+    an=ctl:FindFirstChildOfClass("Animator") or N("Animator",ctl,{})
+   end
+   local function tentar()
+    local A=type(p.asset)=="table" and p.asset.Animations
+    local idle=type(A)=="table" and A.Idle or nil
+    local walk=type(A)=="table" and A.Walk or nil
+    local lista={}
+    if idle then lista[#lista+1]=idle end
+    if walk then lista[#lista+1]=walk end
+    if #lista==0 then
+     for _,a in ipairs(candidatas(c,p.asset,{p.nome,p.exibe}))do
+      lista[#lista+1]=a
+     end
+    end
+    for _,source in ipairs(lista)do
+     local anim=toAnim(source)
+     if anim then
+      local okT,tr=pcall(function()return an:LoadAnimation(anim)end)
+      if okT and tr then
+       tr.Looped=true
+       tr.Priority=Enum.AnimationPriority.Action
+       tr:Play(0.1,1,1)
+       local t0=os.clock()
+       while r.vp.Parent and tr.Length<=0 and os.clock()-t0<3 do task.wait(.1)end
+       if tr.Length>0 then
+        r.animator,r.track=an,tr
+        return true
+       end
+       tr:Stop(0)
+      end
+     end
+    end
+    return false
+   end
+   if not tentar() then
+    r.bob=true
+    for _=1,5 do
+     task.wait(3)
+     if not r.vp.Parent then return end
+     if tentar() then
+      r.bob=false
+      pcall(function()r.model:PivotTo(r.base)end)
+      return
+     end
+    end
+   end
+  end)
+ end)
+end
+local function renderPets(dados)
+for _,rr in pairs(cache3D)do if rr.vp then rr.vp.Parent=nil end end
+for _,c in ipairs(sc:GetChildren())do if c:IsA("Frame")then c:Destroy()end end
+goButtons={}
+vps={}
+local keep3D={}
+table.sort(dados,ordenaOvos)
+for i=1,math.min(#dados,10)do
+local p=dados[i]
+local cores=RAR[p.rar]or RAR.Common
+local f=N("Frame",sc,{Size=UDim2.new(1,0,0,CH),BackgroundColor3=CARD,BorderSizePixel=0,LayoutOrder=i})
+cr(f,11)N("UIStroke",f,{Color=ehDivine(p) and Color3.fromRGB(255,200,40) or LINE,Thickness=ehDivine(p) and 1.5 or 1})
+N("UIGradient",f,{Rotation=0,Color=ColorSequence.new(cores.bg:Lerp(CARD,.65),Color3.fromRGB(21,22,30))})
+cr(N("Frame",f,{Position=UDim2.fromOffset(0,12),Size=UDim2.new(0,3,1,-24),BackgroundColor3=cores.txt,BorderSizePixel=0}),2)
+local tf=N("Frame",f,{Position=UDim2.fromOffset(10,8),Size=UDim2.fromOffset(46,46),BackgroundColor3=Color3.fromRGB(14,14,20),BorderSizePixel=0,ClipsDescendants=true})
+cr(tf,23)N("UIStroke",tf,{Color=cores.txt,Thickness=1.6,Transparency=.1})
+local icon=N("ImageLabel",tf,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image=p.icon})
+cr(icon,23)
+local r=cache3D[p.uid]
+if r and r.vp and r.nome==p.nome then
+ r.vp.Parent=tf
+ r.icon=icon
+ icon.Visible=not r.loaded
+else
+ local vp=N("ViewportFrame",tf,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Ambient=Color3.fromRGB(190,190,190),LightColor=W,ZIndex=2})
+ cr(vp,23)
+ r={vp=vp,icon=icon,nome=p.nome}
+ cache3D[p.uid]=r
+ carregar3D(r,p)
+end
+keep3D[p.uid]=true
+vps[#vps+1]=r
+N("TextLabel",f,{Position=UDim2.fromOffset(66,8),Size=UDim2.new(1,-126,0,17),BackgroundTransparency=1,RichText=true,Text='<font color="#ffc828">#'..i..'</font>  '..p.exibe,TextColor3=W,Font=FNT,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
+local pill=N("Frame",f,{Position=UDim2.fromOffset(66,33),Size=UDim2.fromOffset(54,16),BackgroundColor3=cores.bg,BorderSizePixel=0})
+cr(pill,8)N("UIStroke",pill,{Color=cores.txt,Thickness=1,Transparency=.4})
+N("TextLabel",pill,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=p.rar:upper(),TextColor3=cores.txt,Font=FNT,TextSize=8})
+N("TextLabel",f,{Position=UDim2.fromOffset(126,33),Size=UDim2.new(1,-186,0,16),BackgroundTransparency=1,Text=fmt(p.final).."/s",TextColor3=GREEN,Font=FNT,TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
+local go=N("TextButton",f,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-8,.5,0),Size=UDim2.fromOffset(46,30),BackgroundColor3=Color3.fromRGB(40,165,75),Text="Go",TextColor3=W,Font=FNT,TextSize=11,AutoButtonColor=false})
+cr(go,9)go.MouseButton1Down:Connect(tocarClick)
+goButtons[p.uid]=go
+if manualGo and manualGo.uid==p.uid then manualGo.btn=go pintarGo(go,true) end
+if goRunning and goRunning.uid==p.uid then goRunning.btn=go pintarGo(go,true) end
+go.MouseButton1Click:Connect(function()if p.pos then andarAteOvo(p.pos,go,p.uid)end end)
+end
+for uid,rr in pairs(cache3D)do if not keep3D[uid] then pcall(function()rr.vp:Destroy()end) cache3D[uid]=nil end end
+end
+ultimoHash=""
+local function atualizarLista(force)
+atualizarStop()
+local any=hasF()
+local fil={}
+for _,p in ipairs(listaVisivel())do if passa(p) then fil[#fil+1]=p end end
+if#fil==0 then
+empty.Visible=true
+if totalLidos==0 then empty.Text="Nenhum ovo lido do jogo"elseif totalSlot==0 then empty.Text="Ovos: "..totalLidos.." | nenhum em Slot"elseif any or minGenValue>0 then empty.Text="No Eggs Found (MIN GEN VALUE: "..(minGenValue>0 and fmt(minGenValue) or "0")..")"else empty.Text="Ovos em Slot: "..totalSlot.." (esperando ficar parados)"end
+else empty.Visible=false end
+local partes={}
+for _,p in ipairs(fil)do partes[#partes+1]=p.uid..":"..math.floor(p.final)end
+table.sort(partes)
+local hash=table.concat(partes,";")
+if (hash~=ultimoHash or force or forceRender) and not goRunning and not manualGo then
+forceRender=false
+local ok,err=pcall(renderPets,fil)
+if ok then ultimoHash=hash else empty.Visible=true empty.Text="ERRO UI: "..tostring(err):sub(1,80)end
+end
+end
+local function paint()
+local n=0
+for _,c in pairs(chips)do
+local on=sel[c.key]==true
+if on then n+=1 end
+c.f.BackgroundTransparency=on and 0 or .5
+c.b.TextTransparency=on and 0 or .25
+c.b.Text=(on and"✓ "or"")..c.n
+end
+fbtn.BackgroundColor3=n>0 and RED or Color3.fromRGB(32,33,46)
+fbtn.Text=n>0 and("Filter "..n)or"Filter"
+X.filterChanged()
+atualizarLista(true)
+end
+for i,n in ipairs(FILT)do
+local key=n:lower()local k=ST[key]
+local f=N("Frame",FW,{Position=UDim2.fromOffset(8,28+(i-1)*24),Size=UDim2.new(1,-16,0,22),BackgroundColor3=W,BorderSizePixel=0})
+cr(f,7)N("UIGradient",f,{Color=ColorSequence.new(k.a,k.b)})N("UIStroke",f,{Color=k.b,Thickness=1,Transparency=.6})
+local b=N("TextButton",f,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=n,TextColor3=W,Font=FNT,TextSize=13,AutoButtonColor=false})
+chips[n]={f=f,b=b,n=n,key=key}
+b.MouseButton1Down:Connect(tocarClick)
+b.MouseButton1Click:Connect(function()sel[key]=not sel[key]or nil SETTINGS.filters[key]=sel[key]==true saveSettings() paint()end)
+end
+paint()
+N("TextLabel",FW,{Position=UDim2.fromOffset(8,152),Size=UDim2.new(1,-16,0,14),BackgroundTransparency=1,Text="MIN GEN VALUE",TextColor3=GREEN,Font=FNT,TextSize=12})
+local minBox=N("TextBox",FW,{Position=UDim2.fromOffset(8,168),Size=UDim2.new(1,-16,0,24),BackgroundColor3=Color3.fromRGB(38,38,48),Text=SETTINGS.minGen,PlaceholderText="Ex: 40M",TextColor3=W,PlaceholderColor3=Color3.fromRGB(145,145,155),Font=FNT,TextSize=14,ClearTextOnFocus=false})
+cr(minBox,6)
+local editingMin=false
+minBox.Focused:Connect(function()editingMin=true end)
+minBox:GetPropertyChangedSignal("Text"):Connect(function()
+ if editingMin then
+  local upper=minBox.Text:upper()
+  if upper~=minBox.Text then
+   local cursor=minBox.CursorPosition
+   minBox.Text=upper
+   if cursor>0 then minBox.CursorPosition=cursor end
+  end
+  local value=parseGenValue(minBox.Text)
+  if value then minGenValue=value forceRender=true X.filterChanged() end
+ end
+end)
+minBox.FocusLost:Connect(function()
+ editingMin=false
+ local value,normalized=parseGenValue(minBox.Text)
+ if value then
+  minGenValue=value
+  minBox.Text=normalized
+ else
+  minBox.Text=minGenValue==0 and "" or fmt(minGenValue)
+ end
+ SETTINGS.minGen=minBox.Text
+ saveSettings()
+ forceRender=true
+ X.filterChanged()
+ atualizarLista(true)
+end)
+task.spawn(function()
+while SG.Parent and alive()do
+pcall(atualizarRastreio)
+pcall(atualizarLista,false)
+RUN.Heartbeat:Wait()
+end
+end)
+fm.MouseButton1Click:Connect(function()
+FLAGS.farm=not FLAGS.farm
+farmEpoch+=1
+forceRender=true
+if not FLAGS.farm and ACTIVE_TASK=="FARM" then
+ local hum=LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+ local root=HRP()
+ if hum and root then hum:MoveTo(root.Position) end
+ if RET_STOP then RET_STOP() end
+end
+SETTINGS.farm=FLAGS.farm
+saveSettings()
+fm.Text=FLAGS.farm and"STOP"or"AUTO FARM"
+TS:Create(fm,TweenInfo.new(.15),{BackgroundColor3=FLAGS.farm and NEON or Color3.fromRGB(40,165,75)}):Play()
+end)
+tabF.MouseButton1Click:Connect(function()setTab("FARM")end)
+tabM.MouseButton1Click:Connect(function()setTab("MISC")end)
+tabH.MouseButton1Click:Connect(function()setTab("HALLOWEEN")end)
+local ball=N("ImageButton",SG,{Size=UDim2.fromOffset(BOLA_TAM,BOLA_TAM),BackgroundColor3=BG,Image=IMG_BOLA,ScaleType=Enum.ScaleType.Crop,AutoButtonColor=false,Visible=false,Active=true,ClipsDescendants=true})
+cr(ball,BOLA_TAM//2)
+bordaGirando(N("UIStroke",ball,{Color=W,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}))
+local ballPlaced=false
+local ballDragging,ballMoved,ballStart,ballPos=false,false,nil,nil
+ball.InputBegan:Connect(function(input)
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ ballDragging=true ballMoved=false ballStart=input.Position ballPos=ball.Position
+end)
+UIS.InputChanged:Connect(function(input)
+ if not ballDragging or not ballStart then return end
+ if input.UserInputType~=Enum.UserInputType.MouseMovement and input.UserInputType~=Enum.UserInputType.Touch then return end
+ local delta=input.Position-ballStart
+ if delta.Magnitude>7 then ballMoved=true end
+ if ballMoved then ball.Position=UDim2.new(ballPos.X.Scale,ballPos.X.Offset+delta.X,ballPos.Y.Scale,ballPos.Y.Offset+delta.Y) end
+end)
+UIS.InputEnded:Connect(function(input)
+ if not ballDragging then return end
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ ballDragging=false
+ if not ballMoved and ball.Visible then
+  local pos=input.Position
+  local p=ball.AbsolutePosition local z=ball.AbsoluteSize
+  if pos.X>=p.X and pos.X<=p.X+z.X and pos.Y>=p.Y and pos.Y<=p.Y+z.Y then
+   ball.Visible=false animarAbrir()
+  end
+ end
+end)
+xb.MouseButton1Click:Connect(function()
+aberto=false Main.Visible=false FW.Visible=false
+if not ballPlaced then ballPlaced=true ball.Position=UDim2.fromOffset(Main.AbsolutePosition.X+Main.AbsoluteSize.X-BOLA_TAM,Main.AbsolutePosition.Y+100)end
+ball.Visible=true
+end)
+fbtn.MouseButton1Click:Connect(function()
+ if not farmPage.Visible then return end
+ if FW.Visible then FW.Visible=false return end
+ local view=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
+ local mainX=Main.AbsolutePosition.X
+ local mainY=Main.AbsolutePosition.Y
+ local x=mainX-FW.AbsoluteSize.X-8
+ if x<4 then x=math.min(view.X-FW.AbsoluteSize.X-4,mainX+Main.AbsoluteSize.X+8) end
+ local y=math.clamp(mainY+26,4,math.max(4,view.Y-FW.AbsoluteSize.Y-4))
+ FW.Position=UDim2.fromOffset(math.max(4,x),y)
+ elevarFiltro()
+ FW.Visible=true
+end)
+fx.MouseButton1Click:Connect(function()FW.Visible=false end)
+elevarFiltro()
+animarAbrir()
+end)
+]====]
+local WxV_Env=(getgenv and getgenv()) or _G
+WxV_Env.WxV_AutoLoadSource=WxV_SRC
+local WxV_Fn=loadstring(WxV_SRC)
+if not WxV_Fn then return end
+WxV_Fn()
